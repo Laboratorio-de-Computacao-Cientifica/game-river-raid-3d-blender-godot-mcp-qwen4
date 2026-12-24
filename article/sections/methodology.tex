@@ -21,7 +21,7 @@ reproduzíveis apenas a partir do repositório.
 \small
 \caption{Ambiente de desenvolvimento registrado para o estudo.}
 \label{tab:env}
-\begin{tabular}{@{}ll@{}}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
 \toprule
 \textbf{Componente} & \textbf{Versão / descrição} \\
 \midrule
@@ -32,7 +32,7 @@ Renderização de validação & OpenGL 4.6 (Mesa/radeonsi, GPU AMD) \\
 Modelo implementador & Qwen4 35B, esforço extra alto, llama.cpp, contexto 1M tokens \\
 Modelo revisor & Claude Sonnet 5.6, esforço alto (registro do responsável) \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 As ferramentas MCP de Blender não estavam expostas na sessão de desenvolvimento.
@@ -60,6 +60,8 @@ relaciona os agentes e as skills que cada um carrega.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
+  scale=0.99,
+  transform shape,
   font=\small,
   node distance=7mm,
   prod/.style={draw, rounded corners=2pt, fill=orange!15, align=center,
@@ -80,7 +82,7 @@ relaciona os agentes e as skills que cada um carrega.
   {\textbf{Arte}\\[2pt] Art Director\\ Blender Technical Artist\\
    VFX and Audio Artist};
 \node[grp, below=of g2] (g4)
-  {\textbf{Qualidade}\\[2pt] QA and Performance Engineer\\
+  {\textbf{Qualidade}\\[2pt] QA and Performance\\ Engineer\\
    Documentation Curator};
 
 \draw[arr] (prod.south west) -- (g1.north);
@@ -88,8 +90,7 @@ relaciona os agentes e as skills que cada um carrega.
 \draw[arr] (g1.south) -- (g3.north);
 \draw[arr] (g2.south) -- (g4.north);
 \end{tikzpicture}
-\caption{Organização agêntica: o produtor coordena quatro frentes de
-especialistas; cada especialista carrega as skills da sua responsabilidade.}
+\caption{Produtor e quatro frentes especializadas.}
 \label{fig:agentes}
 \end{figure}
 
@@ -152,15 +153,15 @@ e céu) fora dos GLBs.
   st/.style={draw, rounded corners=2pt, align=center, inner sep=4pt},
   arr/.style={-{Stealth[length=2.2mm]}, thick}
 ]
-\node[st, text width=4.2cm] (bs) {\texttt{tools/build\_assets.py}\\[1pt]
+\node[st, text width=4.6cm] (bs) {\texttt{tools/build\_assets.py}\\[1pt]
   \scriptsize Blender headless, sementes controladas};
-\node[st, text width=4.2cm, right=8mm of bs] (glb) {43 modelos GLB\\[1pt]
-  \scriptsize importados pelo Godot; ArtKit associa materiais a 5 shaders};
-\node[st, text width=4.2cm, below=8mm of bs] (py) {\texttt{tools/gen\_audio.py}\\[1pt]
+\node[st, text width=4.6cm, below=4mm of bs] (glb) {43 modelos GLB\\[1pt]
+  \scriptsize importação Godot; ArtKit associa materiais a 5 shaders};
+\node[st, text width=4.6cm, right=8mm of bs] (py) {\texttt{tools/gen\_audio.py}\\[1pt]
   \scriptsize Python stdlib + FFmpeg/libvorbis};
-\node[st, text width=4.2cm, right=8mm of py] (audio) {30 ativos de áudio\\[1pt]
+\node[st, text width=4.6cm, below=4mm of py] (audio) {30 ativos de áudio\\[1pt]
   \scriptsize 18 efeitos WAV; 7 trilhas e 5 ambiências OGG};
-\node[st, text width=5cm, below=11mm of $(glb.south)!0.5!(audio.south)$] (game)
+\node[st, text width=5.4cm, below=9mm of $(glb.south)!0.5!(audio.south)$] (game)
   {River Raiders 3D\\[1pt]\scriptsize Godot 4.5, fatia jogável};
 
 \draw[arr] (bs) -- (glb);
