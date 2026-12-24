@@ -61,7 +61,7 @@ func _ensure_bus(bus_name: String) -> void:
 
 func _apply_volumes() -> void:
 	AudioServer.set_bus_volume_db(
-		AudioServer.get_bus_index("Master"), linear_to_db(SaveManager.get_volume("master")))
+		AudioServer.get_bus_index("Master"), linear_to_db(maxf(SaveManager.get_volume("master"), 0.001)))
 	AudioServer.set_bus_volume_db(
 		AudioServer.get_bus_index("Music"), linear_to_db(maxf(SaveManager.get_volume("music"), 0.001)))
 	AudioServer.set_bus_volume_db(
