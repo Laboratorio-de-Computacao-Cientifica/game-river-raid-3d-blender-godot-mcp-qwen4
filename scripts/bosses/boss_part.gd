@@ -30,9 +30,9 @@ func setup(mesh_path: String, part_hp: float) -> void:
 
 func damage(amount: float) -> void:
 	if hp <= 0.0:
+		return
 	if not vulnerable:
 		EffectsManager.explode(global_position, false)
-		return
 		return
 	hp -= amount
 	if hp <= 0.0:

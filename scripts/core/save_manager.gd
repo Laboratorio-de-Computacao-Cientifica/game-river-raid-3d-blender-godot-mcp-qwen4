@@ -80,10 +80,11 @@ func unlock_next(total_levels: int) -> void:
 
 
 func get_best(level: int) -> Dictionary:
-	var stored = _cfg.get_value("progress", "best_%d" % level, null)
-	if stored == null:
-		return {"score": 0, "time": 0.0, "rank": "-"}
-	return stored as Dictionary
+	var default := {"score": 0, "time": 0.0, "rank": "-"}
+	var stored: Variant = _cfg.get_value("progress", "best_%d" % level, default)
+	if stored is Dictionary:
+		return stored
+	return default
 
 
 func submit_result(level: int, score: int, time_s: float) -> String:

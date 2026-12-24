@@ -51,10 +51,10 @@ func _build_background() -> void:
 	add_child(_ship)
 
 	for i in 10:
-		var tree := load("res://assets/3d/exported/palm_tree.glb").instantiate()
+		var tree: Node3D = load("res://assets/3d/exported/palm_tree.glb").instantiate()
+		add_child(tree)
 		var side := 1.0 if i % 2 == 0 else -1.0
 		tree.position = Vector3(side * randf_range(12, 30), 0, -randf_range(10, 120))
-		add_child(tree)
 
 	_cam = Camera3D.new()
 	_cam.fov = 70
@@ -155,12 +155,12 @@ func _new_game() -> void:
 
 func _mission_select() -> void:
 	AudioManager.play_sfx("ui_confirm")
-	get_tree().change_scene_to_file("res://scenes/menus/MissionSelect.tscn")
+	get_tree().change_scene_to_file.call_deferred("res://scenes/menus/MissionSelect.tscn")
 
 
 func _settings() -> void:
 	AudioManager.play_sfx("ui_click")
-	var s := load("res://scenes/menus/SettingsMenu.tscn").instantiate()
+	var s: Control = load("res://scenes/menus/SettingsMenu.tscn").instantiate()
 	add_child(s)
 
 

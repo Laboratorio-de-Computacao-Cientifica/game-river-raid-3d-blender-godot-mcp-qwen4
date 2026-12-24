@@ -30,7 +30,7 @@ func _ready() -> void:
 	var mesh_path := "res://assets/3d/exported/boss_canyon_guardian.glb"
 	if boss_kind == "leviathan_core":
 		mesh_path = "res://assets/3d/exported/boss_leviathan_core.glb"
-	var mesh := load(mesh_path).instantiate()
+	var mesh: Node3D = load(mesh_path).instantiate()
 	add_child(mesh)
 	rotation.y = PI  # model forward is -Z; face the player
 	_player = get_tree().get_first_node_in_group("player")
@@ -38,19 +38,19 @@ func _ready() -> void:
 	core = PartScene.instantiate()
 	core.setup("", core_hp)  # invisible trigger; the body mesh contains the core visual
 	core.vulnerable = false
-	core.position = Vector3(0, 2.5, 0)
 	add_child(core)
+	core.position = Vector3(0, 2.5, 0)
 	core.destroyed.connect(_on_core_destroyed)
 
 	_shield = _make_shield()
-	_shield.position = Vector3(0, 2.5, 0)
 	add_child(_shield)
+	_shield.position = Vector3(0, 2.5, 0)
 
 	for i in part_count:
 		var part := PartScene.instantiate()
 		part.setup("res://assets/3d/exported/boss_turret_pod.glb" if boss_kind == "canyon_guardian" else "res://assets/3d/exported/boss_pylon.glb", part_hp)
-		part.position = _part_position(i)
 		add_child(part)
+		part.position = _part_position(i)
 		part.destroyed.connect(_on_part_destroyed)
 		parts.append(part)
 
@@ -148,7 +148,7 @@ func _on_part_destroyed(_part: BossPart) -> void:
 		EventBus.objective_changed.emit("DESTRUA O NÚCLEO CENTRAL")
 
 
-func _on_core_destroyed() -> void:
+func _on_core_destroyed(_part: BossPart = null) -> void:
 	if _defeating:
 		return
 	_defeating = true

@@ -68,5 +68,5 @@ func _ready() -> void:
 	var back := Button.new()
 	back.text = "Voltar"
 	back.position = Vector2(40, 640)
-	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/menus/MainMenu.tscn"))
+	back.pressed.connect(func(): get_tree().change_scene_to_file.call_deferred("res://scenes/menus/MainMenu.tscn"))
 	root.add_child(back)

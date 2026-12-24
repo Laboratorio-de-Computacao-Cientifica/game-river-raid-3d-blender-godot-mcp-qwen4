@@ -77,9 +77,9 @@ func _add_key_event(action: String, keycode: int) -> void:
 
 
 func _add_gamepad() -> void:
-	_bind_joy_button("fire", JOY_BUTTON_0)
-	_bind_joy_button("special", JOY_BUTTON_2)
-	_bind_joy_button("pause", JOY_BUTTON_7)
+	_bind_joy_button("fire", JOY_BUTTON_A)
+	_bind_joy_button("special", JOY_BUTTON_RIGHT_SHOULDER)
+	_bind_joy_button("pause", JOY_BUTTON_START)
 
 
 func _bind_joy_button(action: String, button: int) -> void:
@@ -103,7 +103,7 @@ func start_mission(level: int) -> void:
 	mission_time = 0.0
 	state = State.PLAYING
 	state_changed.emit(state)
-	get_tree().change_scene_to_file(GAME_SCENE)
+	get_tree().change_scene_to_file.call_deferred(GAME_SCENE)
 
 
 func pause_game() -> void:
@@ -133,7 +133,7 @@ func return_to_menu() -> void:
 	state_changed.emit(state)
 	AudioManager.stop_engine()
 	AudioManager.play_music("res://assets/audio/music/menu_theme.wav")
-	get_tree().change_scene_to_file(MENU_SCENE)
+	get_tree().change_scene_to_file.call_deferred(MENU_SCENE)
 
 
 func finish_mission(victory: bool) -> void:
@@ -156,7 +156,7 @@ func finish_mission(victory: bool) -> void:
 		SaveManager.unlock_next(LevelDatabase.total_levels())
 	last_stats = stats
 	EventBus.mission_finished.emit(stats)
-	get_tree().change_scene_to_file(RESULTS_SCENE)
+	get_tree().change_scene_to_file.call_deferred(RESULTS_SCENE)
 
 
 # ------------------------------------------------------------------ gameplay state

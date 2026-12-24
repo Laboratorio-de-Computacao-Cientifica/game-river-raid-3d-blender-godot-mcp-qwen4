@@ -52,9 +52,9 @@ func _collect_streams(dir: String, into: Dictionary) -> void:
 
 
 func _ensure_bus(bus_name: String) -> void:
-	var idx := AudioServer.get_bus_index(bus_name)
-	if idx == -1:
-		idx = AudioServer.add_bus()
+	if AudioServer.get_bus_index(bus_name) == -1:
+		AudioServer.add_bus()  # returns void; new bus is last
+		var idx := AudioServer.bus_count - 1
 		AudioServer.set_bus_name(idx, bus_name)
 		AudioServer.set_bus_send(idx, "Master")
 

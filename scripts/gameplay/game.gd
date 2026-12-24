@@ -22,14 +22,14 @@ func _ready() -> void:
 
 	player = PlayerScene.instantiate()
 	player.level = level
-	player.global_position = Vector3(0, 6, 0)
 	add_child(player)
+	player.global_position = Vector3(0, 6, 0)
 	level_manager.setup(level, player)
 
 	var rig := Node3D.new()
 	rig.set_script(CameraRigScript)
-	rig.global_position = Vector3(0, 11.5, 11.0)
 	add_child(rig)
+	rig.global_position = Vector3(0, 11.5, 11.0)
 	rig.target = player
 
 	hud = HudScene.instantiate()

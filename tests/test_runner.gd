@@ -25,6 +25,11 @@ func _ready() -> void:
 	_check_save_roundtrip()
 	_check_chunk_populate()
 	_check_audio()
+	await _check_game_scene_smoke()
+	await _check_boss_phases()
+	await _check_menu_scenes()
+	if is_instance_valid(_player):
+		_player.free()
 	print("----")
 	print("PASS: %d  FAIL: %d" % [_passes, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -74,7 +79,7 @@ func _check_glb_import() -> void:
 func _check_player_movement() -> void:
 	_player = PlayerScene.instantiate()
 	_player.level = LevelDatabase.get_level(0)
-	_player.global_position = Vector3(0, 6, 0)
+	_player.position = Vector3(0, 6, 0)
 	add_child(_player)
 	await get_tree().physics_frame
 	var x0 := _player.global_position.x
@@ -92,20 +97,24 @@ func _check_player_movement() -> void:
 func _check_projectile_hits_enemy() -> void:
 	var enemy: Enemy = EnemyScene.instantiate()
 	enemy.setup("interceptor", 1.0)
-	enemy.global_position = Vector3(0, 6, -40)
+	enemy.position = _player.global_position + Vector3(0, 0, -50)
 	add_child(enemy)
 	var hp0 := enemy.hp
 	var p: Projectile = ProjectileScene.instantiate()
-	p.setup(Vector3(0, 0, -1), 120.0, 30.0, true)
-	p.global_position = Vector3(0, 6, 0)
+	p.setup(Vector3(0, 0, -1), 120.0, 10.0, true)
+	p.position = _player.global_position + Vector3(0, 0, -10)
 	add_child(p)
 	for i in 30:
 		await get_tree().physics_frame
+		if not is_instance_valid(enemy):
+			break
 		if enemy.hp < hp0:
 			break
-	_check("projectile damages enemy", enemy.hp < hp0)
-	p.queue_free()
-	enemy.queue_free()
+	_check("projectile damages enemy", is_instance_valid(enemy) and enemy.hp < hp0)
+	if is_instance_valid(p):
+		p.queue_free()
+	if is_instance_valid(enemy):
+		enemy.queue_free()
 	await get_tree().physics_frame
 
 
@@ -113,7 +122,7 @@ func _check_pickup() -> void:
 	var fuel_before := _player.fuel
 	var pk: Pickup = PickupScene.instantiate()
 	pk.kind = "fuel"
-	pk.global_position = _player.global_position
+	pk.position = _player.global_position
 	add_child(pk)
 	await get_tree().physics_frame
 	pk.collected()
@@ -139,11 +148,8 @@ func _check_chunk_populate() -> void:
 	_check("chunk has props", chunk.prop_count > 0)
 	var banks_ok := true
 	for c in chunk.get_children():
-		if c is Node3D and not (c is Area3D) and c.get_class() != "MeshInstance3D":
-			if absf((c as Node3D).position.x) < 12.0 and not c.name.begins_with("Terrain"):
-				# terrain/water are MeshInstance3D; instanced props are Node3D
-				if (c as Node3D).get_child_count() > 0 and (c as Node3D).get_child(0) is MeshInstance3D:
-					banks_ok = false
+		if c.is_in_group("deco") and absf((c as Node3D).position.x) < 12.0:
+			banks_ok = false
 	_check("props kept outside river channel", banks_ok)
 	chunk.queue_free()
 
@@ -151,3 +157,51 @@ func _check_chunk_populate() -> void:
 func _check_audio() -> void:
 	var am := get_node("/root/AudioManager")
 	_check("sfx streams loaded", am._sfx_streams.size() >= 10)
+
+func _check_menu_scenes() -> void:
+	GameManager.last_stats = {
+		"level": 0, "score": 10, "time": 1.0, "kills": 1,
+		"pickups": 1, "victory": true, "rank": "C",
+	}
+	for path in [
+		"res://scenes/menus/MainMenu.tscn",
+		"res://scenes/menus/MissionSelect.tscn",
+		"res://scenes/menus/SettingsMenu.tscn",
+		"res://scenes/ui/PauseMenu.tscn",
+		"res://scenes/ui/ResultsScreen.tscn",
+	]:
+		var n: Node = load(path).instantiate()
+		add_child(n)
+		await get_tree().process_frame
+		_check("menu scene builds: %s" % path.get_file(), n.get_child_count() > 0)
+		n.free()
+
+
+func _check_boss_phases() -> void:
+	var boss: Node = load("res://scenes/bosses/BossCanyonGuardian.tscn").instantiate()
+	add_child(boss)
+	await get_tree().physics_frame
+	_check("boss has 4 destructible parts", boss.parts.size() == 4)
+	_check("boss core starts shielded", boss.core.vulnerable == false)
+	for part in boss.parts:
+		part.damage(9999.0)
+	_check("boss core vulnerable after parts destroyed", boss.core.vulnerable == true)
+	boss.core.damage(999999.0)
+	_check("boss defeat sequence started", boss._defeating == true)
+	Engine.time_scale = 1.0
+	boss.free()
+
+
+func _check_game_scene_smoke() -> void:
+	GameManager.current_level = 0
+	GameManager.state = GameManager.State.PLAYING
+	var game: Node = load("res://scenes/gameplay/Game.tscn").instantiate()
+	add_child(game)
+	for i in 120:
+		await get_tree().physics_frame
+	var lm = game.get("level_manager")
+	var pl = game.get("player")
+	_check("game scene: chunks streamed", lm != null and lm._chunks.size() >= 4)
+	_check("game scene: player advances", pl != null and pl.global_position.z < -20.0)
+	_check("game scene: HUD built", game.get("hud") is CanvasLayer)
+	game.free()

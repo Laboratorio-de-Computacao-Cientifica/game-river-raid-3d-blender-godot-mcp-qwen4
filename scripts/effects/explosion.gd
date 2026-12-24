@@ -47,7 +47,7 @@ func trigger(pos: Vector3, big: bool) -> void:
 	_sparks.amount = 72 if big else 40
 	_smoke.amount = 36 if big else 18
 	_light.omni_range = 18.0 if big else 9.0
-	_light.energy = 8.0 if big else 4.0
+	_light.light_energy = 8.0 if big else 4.0
 	_sparks.restart()
 	_smoke.restart()
 	_t = 0.0
@@ -58,7 +58,7 @@ func trigger(pos: Vector3, big: bool) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	_light.energy = lerpf(_light.energy, 0.0, 6.0 * delta)
+	_light.light_energy = lerpf(_light.light_energy, 0.0, 6.0 * delta)
 	if _t > _dur:
 		set_process(false)
 		finished.emit()

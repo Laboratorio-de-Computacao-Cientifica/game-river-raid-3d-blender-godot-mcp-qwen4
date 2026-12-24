@@ -17,7 +17,7 @@ func _ready() -> void:
 	add_to_group("pickups")
 	collision_mask = 0
 	_base_y = position.y
-	var mesh := load(MESHES[kind]).instantiate()
+	var mesh: Node3D = load(MESHES[kind]).instantiate()
 	add_child(mesh)
 	var shape := CollisionShape3D.new()
 	var s := SphereShape3D.new()

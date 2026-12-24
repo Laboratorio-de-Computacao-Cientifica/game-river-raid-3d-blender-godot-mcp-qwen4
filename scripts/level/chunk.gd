@@ -18,7 +18,7 @@ func setup(level: LevelResource, idx: int, water_material: ShaderMaterial, rng: 
 	index = idx
 	prop_count = 0
 
-	var terrain := load(level.terrain_path).instantiate()
+	var terrain: Node3D = load(level.terrain_path).instantiate()
 	add_child(terrain)
 
 	var water := MeshInstance3D.new()
@@ -39,7 +39,9 @@ func setup(level: LevelResource, idx: int, water_material: ShaderMaterial, rng: 
 func _scatter_props(rng: RandomNumberGenerator) -> void:
 	for i in 26:
 		var side := 1.0 if rng.randf() < 0.5 else -1.0
-		var inst := load(level.prop_paths[rng.randi_range(0, level.prop_paths.size() - 1)]).instantiate()
+		var inst: Node3D = load(level.prop_paths[rng.randi_range(0, level.prop_paths.size() - 1)]).instantiate()
+		inst.add_to_group("deco")
+		add_child(inst)
 		inst.position = Vector3(
 			side * rng.randf_range(13.5, 46.0),
 			2.2,
@@ -47,14 +49,16 @@ func _scatter_props(rng: RandomNumberGenerator) -> void:
 		inst.rotation.y = rng.randf() * TAU
 		var s := rng.randf_range(0.8, 1.7)
 		inst.scale = Vector3(s, s, s)
-		add_child(inst)
 		prop_count += 1
 
 
 func _place_structures(rng: RandomNumberGenerator) -> void:
 	for i in rng.randi_range(1, 2):
 		var path := level.structure_paths[rng.randi_range(0, level.structure_paths.size() - 1)]
-		var inst := load(path).instantiate()
+		var inst: Node3D = load(path).instantiate()
+		if not path.contains("bridge"):
+			inst.add_to_group("deco")
+		add_child(inst)
 		if path.contains("bridge"):
 			inst.position = Vector3(0, 2.6, rng.randf_range(-20, 20))
 		else:
@@ -62,7 +66,6 @@ func _place_structures(rng: RandomNumberGenerator) -> void:
 			inst.position = Vector3(side * rng.randf_range(17.0, 30.0), 2.2,
 				rng.randf_range(-30, 30))
 			inst.rotation.y = rng.randf() * TAU
-		add_child(inst)
 		prop_count += 1
 
 
@@ -72,24 +75,24 @@ func _place_obstacles(rng: RandomNumberGenerator) -> void:
 		ob.set_script(ObstacleScript)
 		ob.mesh_path = level.obstacle_paths[rng.randi_range(0, level.obstacle_paths.size() - 1)]
 		ob.sink_on_hit = ob.mesh_path.contains("buoy")
+		add_child(ob)
 		ob.position = Vector3(rng.randf_range(-8.5, 8.5), 0.4,
 			rng.randf_range(-CHUNK_LEN * 0.5, CHUNK_LEN * 0.5))
 		ob.rotation.y = rng.randf() * TAU
-		add_child(ob)
 
 
 func _place_pickups(rng: RandomNumberGenerator) -> void:
 	var fuel := PickupScene.instantiate()
 	fuel.kind = "fuel"
+	add_child(fuel)
 	fuel.position = Vector3(rng.randf_range(-8.0, 8.0), 5.5,
 		rng.randf_range(-CHUNK_LEN * 0.5, CHUNK_LEN * 0.5))
-	add_child(fuel)
 	if rng.randf() < 0.4:
 		var energy := PickupScene.instantiate()
 		energy.kind = "energy"
+		add_child(energy)
 		energy.position = Vector3(rng.randf_range(-8.0, 8.0), 5.5,
 			rng.randf_range(-CHUNK_LEN * 0.5, CHUNK_LEN * 0.5))
-		add_child(energy)
 
 
 func clear() -> void:
