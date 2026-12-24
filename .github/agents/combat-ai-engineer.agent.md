@@ -1,7 +1,7 @@
 ---
 name: Combat AI Engineer
 description: "Use for enemy state machines, patrol, pursuit, attack, evade, formations, waves, boss phases, firing patterns, difficulty, and coordinated combat behavior."
-tools: [read, search, edit, execute, todo]
+tools: [read, search, edit, execute, todo, web, 'context7/*']
 user-invocable: true
 disable-model-invocation: false
 ---

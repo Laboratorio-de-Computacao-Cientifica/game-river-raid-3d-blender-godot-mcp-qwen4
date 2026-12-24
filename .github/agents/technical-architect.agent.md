@@ -1,7 +1,7 @@
 ---
 name: Technical Architect
 description: "Use for Godot architecture, scenes, GDScript boundaries, Resources, signals, state, autoloads, persistence, conventions, ADRs, and architectural review."
-tools: [read, search, edit, execute, todo]
+tools: [read, search, edit, execute, todo, web, 'context7/*']
 user-invocable: true
 disable-model-invocation: false
 ---

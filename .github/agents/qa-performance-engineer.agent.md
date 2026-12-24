@@ -1,7 +1,7 @@
 ---
 name: QA and Performance Engineer
 description: "Use for bug reproduction, unit and integration tests, gameplay and scene checks, asset validation, regression, FPS and CPU/GPU profiling, memory, draw calls, loading, LOD, culling, and quality reports."
-tools: [read, search, edit, execute, todo]
+tools: [read, search, edit, execute, todo, web, 'context7/*']
 user-invocable: true
 disable-model-invocation: false
 ---

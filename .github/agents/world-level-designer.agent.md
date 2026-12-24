@@ -1,7 +1,7 @@
 ---
 name: World and Level Designer
 description: "Use for river layouts, Red Canyon, Emerald River, Frozen Passage, Industrial Frontier, Neon Delta, obstacles, landmarks, pacing, procedural chunks, and reproducible level generation."
-tools: [read, search, edit, execute, todo]
+tools: [read, search, edit, execute, todo, web, 'context7/*']
 user-invocable: true
 disable-model-invocation: false
 ---

@@ -1,7 +1,7 @@
 ---
 name: Gameplay Programmer
 description: "Use for Godot and GDScript implementation of Raptor-X movement, camera, physics, collisions, weapons, projectiles, fuel, lives, score, pickups, gameplay states, and scene integration."
-tools: [read, search, edit, execute, todo]
+tools: [read, search, edit, execute, todo, web, 'context7/*']
 user-invocable: true
 disable-model-invocation: false
 ---

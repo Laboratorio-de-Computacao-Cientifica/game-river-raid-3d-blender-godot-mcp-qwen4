@@ -27,4 +27,4 @@ Os perfis desta pasta permitem ao GitHub Copilot do VS Code selecionar especiali
 - `qa-performance-engineer.agent.md`
 - `documentation-curator.agent.md`
 
-Cada agente declara apenas aliases de ferramenta suportados pelo VS Code. Skills são referenciadas no corpo do perfil e devem ser carregadas apenas quando relevantes.
+Cada agente declara aliases de ferramenta do VS Code e, nos perfis técnicos, o servidor MCP `context7` (ver catálogo). Skills são referenciadas no corpo do perfil e devem ser carregadas apenas quando relevantes.

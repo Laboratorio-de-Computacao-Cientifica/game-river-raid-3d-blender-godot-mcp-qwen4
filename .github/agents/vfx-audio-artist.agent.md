@@ -1,7 +1,7 @@
 ---
 name: VFX and Audio Artist
 description: "Use for water, smoke, fire, explosions, impacts, projectiles, trails, damage, neon, ice, engine sounds, weapons, collisions, alerts, ambience, music, and mix integration."
-tools: [read, search, edit, execute, todo]
+tools: [read, search, edit, execute, todo, web, 'context7/*']
 user-invocable: true
 disable-model-invocation: false
 ---

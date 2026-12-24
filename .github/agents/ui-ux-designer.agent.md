@@ -1,7 +1,7 @@
 ---
 name: UI/UX Designer
 description: "Use for HUD, fuel, score, lives, weapons, damage indicators, alerts, menus, pause, game over, phase selection, settings, accessibility, and Godot interface scenes."
-tools: [read, search, edit, execute, todo]
+tools: [read, search, edit, execute, todo, web, 'context7/*']
 user-invocable: true
 disable-model-invocation: false
 ---

@@ -12,7 +12,8 @@ Criada uma equipe de um coordenador e onze especialistas em `.github/agents/`, a
 |---|---|---|
 | 12 perfis existem | PASS | Auditoria encontrou 12 arquivos `*.agent.md` |
 | Frontmatter mínimo válido | PASS | Cada perfil possui `name`, `description`, `tools`, `user-invocable` e `disable-model-invocation` |
-| Perfis usam ferramentas compatíveis | PASS | Foram usados apenas aliases `read`, `search`, `edit`, `execute`, `todo` e `agent` |
+| Perfis usam ferramentas compatíveis | PASS | Aliases `read`, `search`, `edit`, `execute`, `todo`, `agent`, `web` e namespace `context7/*`, conforme a referência oficial de custom agents (revisão das ferramentas) |
+| `AGENT_CATALOG.md` não atua como agente | PENDENTE | Frontmatter adicionado para ocultá-lo (`.md` na pasta é carregado como agente); confirmar no Agent Picker |
 | 18 Skills obrigatórias existem | PASS | Cada diretório solicitado possui `SKILL.md` |
 | Skills citadas existem | PASS | Auditoria dos diretórios obrigatórios passou |
 | Documentos de governança existem | PASS | 5 arquivos de catálogo, operação e handoff foram criados |
@@ -61,7 +62,7 @@ Criada uma equipe de um coordenador e onze especialistas em `.github/agents/`, a
 ## Limitações
 
 - Não foi possível confirmar a descoberta dos perfis no Agent Picker durante a criação automatizada.
-- Não foi confirmado um servidor Blender MCP.
+- Nenhum servidor MCP de Blender ou Godot foi encontrado nos arquivos de configuração e logs do VS Code verificados; as extensões de Blender instaladas não declaram ferramentas de agente.
 - Não há projeto Godot ou harness de testes visível nesta etapa para executar validações de runtime.
 - Os campos `skills`, `target` e `include-custom-instructions` não foram usados no frontmatter porque o formato oficial compatível expõe somente os campos confirmados no guia de agentes do VS Code.
 
