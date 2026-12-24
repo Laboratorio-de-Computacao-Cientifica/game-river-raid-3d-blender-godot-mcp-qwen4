@@ -19,21 +19,23 @@ func _ready() -> void:
 	s.radius = 0.35
 	shape.shape = s
 	add_child(shape)
-	# Visual: emissive capsule + small trail.
+	# Visual: hot core inside a coloured halo.
+	var color := Color(1.0, 0.75, 0.2) if from_player else Color(1.0, 0.2, 0.3)
 	var mi := MeshInstance3D.new()
 	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.12
-	mesh.height = 0.9
+	mesh.radius = 0.11
+	mesh.height = 1.8
 	mi.mesh = mesh
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(1.0, 0.8, 0.2) if from_player else Color(1.0, 0.25, 0.25)
+	m.albedo_color = color.lerp(Color.WHITE, 0.55)
 	m.emission_enabled = true
-	m.emission = m.albedo_color
+	m.emission = color
 	m.emission_energy_multiplier = 4.0
 	mi.material_override = m
 	mi.rotation.x = PI / 2.0
 	add_child(mi)
+	add_child(ArtKit.glow(1.3 if from_player else 1.9, color))
 	area_entered.connect(_on_area_entered)
 
 
@@ -58,7 +60,7 @@ func _on_area_entered(area: Area3D) -> void:
 	if from_player:
 		if area.is_in_group("enemies"):
 			area.damage(damage)
-			EffectsManager.explode(global_position, false)
+			EffectsManager.explode(global_position, false, false)  # the target plays its own hit sound
 			queue_free()
 		elif area.is_in_group("obstacles"):
 			area.consume()

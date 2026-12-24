@@ -67,11 +67,13 @@ func _build_visuals() -> void:
 	_muzzle.position = Vector3(0, -0.1, -2.6)
 	add_child(_muzzle)
 
-	_exhaust_l = _make_exhaust(Vector3(-0.85, 0, 2.4))
-	_exhaust_r = _make_exhaust(Vector3(0.85, 0, 2.4))
+	_exhaust_l = make_exhaust(Vector3(-0.62, 0, 2.6))
+	_exhaust_r = make_exhaust(Vector3(0.62, 0, 2.6))
+	add_child(_exhaust_l)
+	add_child(_exhaust_r)
 
 
-func _make_exhaust(pos: Vector3) -> GPUParticles3D:
+static func make_exhaust(pos: Vector3) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
 	p.amount = 24
 	p.lifetime = 0.3
@@ -83,14 +85,19 @@ func _make_exhaust(pos: Vector3) -> GPUParticles3D:
 	pm.gravity = Vector3.ZERO
 	pm.initial_velocity_min = 5.0
 	pm.initial_velocity_max = 9.0
-	pm.scale_min = 0.12
-	pm.scale_max = 0.22
+	pm.scale_min = 0.7
+	pm.scale_max = 1.3
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	pm.emission_sphere_radius = 0.08
-	pm.color = Color(0.4, 0.9, 1.0, 0.8)
+	pm.color = Color(0.3, 0.8, 1.0, 0.85)
+	var fade := Gradient.new()
+	fade.set_color(1, Color(1, 1, 1, 0))
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = fade
+	pm.color_ramp = ramp
 	p.process_material = pm
+	p.draw_pass_1 = ArtKit.sprite_mesh(0.55, true)
 	p.position = pos
-	add_child(p)
 	return p
 
 

@@ -132,7 +132,7 @@ func return_to_menu() -> void:
 	state = State.MENU
 	state_changed.emit(state)
 	AudioManager.stop_engine()
-	AudioManager.play_music("res://assets/audio/music/menu_theme.wav")
+	AudioManager.play_music("res://assets/audio/music/menu_theme.ogg")
 	get_tree().change_scene_to_file.call_deferred(MENU_SCENE)
 
 

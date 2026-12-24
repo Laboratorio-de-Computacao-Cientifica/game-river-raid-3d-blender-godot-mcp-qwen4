@@ -32,13 +32,16 @@ func damage(amount: float) -> void:
 	if hp <= 0.0:
 		return
 	if not vulnerable:
-		EffectsManager.explode(global_position, false)
+		EffectsManager.explode(global_position, false, false)
+		AudioManager.play_sfx("hit_enemy", 0.02)
 		return
 	hp -= amount
 	if hp <= 0.0:
 		EffectsManager.explode(global_position, true)
 		set_visible(false)
 		destroyed.emit(self)
+	else:
+		AudioManager.play_sfx("hit_enemy")
 
 
 func is_dead() -> bool:

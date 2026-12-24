@@ -5,35 +5,37 @@
 | Item | Convenção |
 |---|---|
 | Eixo para cima | +Z (Blender) |
-| Frente do modelo | -Y (Blender) → exportado como -Z (glTF/Godot) |
+| Frente do jogador | +Y (Blender) → -Z no Godot (direção de voo) |
+| Frente de inimigos/chefes | -Y (Blender) → +Z no Godot (de frente para o jogador) |
+| Terreno | X = largura do rio, Y = comprimento, Z = altura |
 | Direita | +X |
 | Escala | 1 unidade = 1 metro |
 | Origem | Centro geométrico da peça (na base para props de chão) |
-| Shading | Flat (low-poly premium) |
+| Shading | Flat (facetado estilizado) |
 | Transformações | Aplicadas antes da exportação |
 
 ## Materiais
 
-- Um material PBR por função visual, nome prefixado `rr_` (ex.: `rr_orange`, `rr_glow_cyan`).
-- Emissivos usados para luzes de navegação, núcleos de chefe, neon e coletáveis
-  (`Emission Color` + `Emission Strength` exportados via glTF).
-- Transparência (canopy) via `Alpha < 1.0`; o exportador glTF gera `alphaMode: BLEND`.
-- Reutilização obrigatória: materiais criados uma única vez por execução do script
-  (cache em `MAT_CACHE`), evitando duplicatas no GLB.
+- A cor fica na camada de vértices `Col`; o material define só o acabamento:
+  `rr_terrain`, `rr_matte`, `rr_foliage`, `rr_metal`, `rr_gloss`, `rr_waterfall`, `rr_foam`.
+- `rr_terrain`, `rr_foliage` e `rr_waterfall` recebem shaders do Godot pelo **nome**
+  (`scripts/level/art_kit.gd`); renomear no Blender exige atualizar o script.
+- Emissivos `rr_glow_*` para luzes, núcleos de chefe, neon e coletáveis.
+- Cores declaradas em hex sRGB e convertidas para linear por `lin()`.
 
 ## Pipeline Blender → Godot
 
 ```bash
-# 1. Gerar/regenerar assets (34 GLB, determinístico por seed)
-blender --background --python tools/build_assets.py
+# 1. Gerar/regenerar os 43 GLB (determinístico por seed, ~2 min)
+blender --background --factory-startup --python tools/build_assets.py
 
-# 2. Importar no Godot (editor; headless nem sempre conclui neste host — ver handoff)
-godot4 --path . --import        # ou abrir o editor uma vez
+# 2. Importar no Godot
+godot4 --headless --path . --import
 ```
 
 - Formato de troca: **glTF 2.0 binário (.glb)**, exportado com `use_selection`,
   `export_yup` e `export_apply`.
-- Um GLB por ativo, nomeado igual ao objeto (`raptor_x.glb`, `terrain_jungle.glb`...).
+- Um GLB por ativo, nomeado igual ao objeto (`raptor_x.glb`, `terrain_jungle_0.glb`...).
 - Fontes `.blend`: hoje a fonte autoritativa é `tools/build_assets.py` (reproduzível);
   `.blend` editáveis futuros devem ser salvos em `assets/3d/source/` e **nunca**
   sobrescrever aprovados sem controle de versão.
@@ -41,24 +43,21 @@ godot4 --path . --import        # ou abrir o editor uma vez
 ## Critérios de qualidade (gate de aceitação de um ativo)
 
 1. Silhueta legível a ~10 m de câmera; sem geometria interna desnecessária.
-2. Polígonos controlados: props < 400 tris; chefes < 5 000 tris.
+2. Polígonos controlados: vegetação/rochas < 500 tris; estruturas < 1 500;
+   aeronaves e chefes < 1 500; terreno < 45 000 por chunk.
 3. Materiais reutilizáveis; nada de material "sem acabamento" como versão final.
-4. Normais corrigidas (`recalc_face_normals`) e faces planas.
+4. Normais voltadas para fora e faces planas.
 5. Coerência com a Art Bible: paleta por bioma em `docs/memorial-game.md` §2.2.
 6. Teste de importação no Godot sem erros de console antes de integrar à cena.
 7. Ficha técnica no `ART_ASSETS.md` (categoria, uso, estado de validação).
 
 ## Terreno dos biomas
 
-`terrain_<bioma>.glb` é uma faixa 120×80 m com:
-- leito do rio recavado em |x| < 9.5 m (y ≈ -1.8 m);
-- margens planas em y ≈ 2.4 m entre 13 m e 30 m (faixa de decoração do jogo);
-- colinas além de 30 m para profundidade de fundo.
+`terrain_<bioma>_<0|1>.glb` é um chunk de 80 m (±65 m de largura), alternado pelo jogo:
+- leito em |x| < 10 m (altura ≈ -2,2 m), encontrando a água em |x| ≈ 11,7 m;
+- margem plana em `SHORE_Y` = 1,0 m entre 13,6 m e 17,6 m (mesmo valor em `chunk.gd`);
+- penhascos a partir de 19 m, platôs e fundo até 65 m, já com vegetação e construções;
+- ruído periódico em Y, para os chunks encaixarem sem emenda.
 
-Isso permite que `scripts/level/chunk.gd` disperse vegetação/estruturas em
-|x| ∈ [13.5, 46] com altura fixa, mantendo o canal de jogo livre de props.
-
-## Renderizações de referência
-
-Turntables/thumbnails **PENDENTE**: requerem contexto OpenGL/EEVEE, indisponível em
-headless puro neste host; executar no editor ou com GPU quando disponível.
+Invariante (testado): nenhum vértice de `rr_terrain` com |x| < 13,6 m e altura > 4 m,
+pois é o corredor de voo (±10,5 m mais meia envergadura).

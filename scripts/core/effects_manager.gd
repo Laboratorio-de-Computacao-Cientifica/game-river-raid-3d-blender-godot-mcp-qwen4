@@ -20,14 +20,14 @@ func _make() -> Node3D:
 	return e
 
 
-func explode(position: Vector3, big: bool = false) -> void:
+func explode(position: Vector3, big: bool = false, sound: bool = true) -> void:
 	var e: Node3D
 	if _free.is_empty():
 		e = _make()
 	else:
 		e = _free.pop_back()
 	e.set_visible(true)
-	e.trigger(position, big)
+	e.trigger(position, big, sound)
 
 
 func _release(e: Node3D) -> void:

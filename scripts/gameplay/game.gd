@@ -24,6 +24,10 @@ func _ready() -> void:
 	player.level = level
 	add_child(player)
 	player.global_position = Vector3(0, 6, 0)
+
+	# Before level setup, so the HUD receives the initial objective.
+	hud = HudScene.instantiate()
+	add_child(hud)
 	level_manager.setup(level, player)
 
 	var rig := Node3D.new()
@@ -32,11 +36,12 @@ func _ready() -> void:
 	rig.global_position = Vector3(0, 11.5, 11.0)
 	rig.target = player
 
-	hud = HudScene.instantiate()
-	add_child(hud)
-
 	pause_menu = PauseScene.instantiate()
-	add_child(pause_menu)
+	# Above the HUD layer, otherwise score and bars draw over the pause panel.
+	var pause_layer := CanvasLayer.new()
+	pause_layer.layer = 5
+	add_child(pause_layer)
+	pause_layer.add_child(pause_menu)
 	pause_menu.visible = false
 	GameManager.state_changed.connect(_on_state_changed)
 

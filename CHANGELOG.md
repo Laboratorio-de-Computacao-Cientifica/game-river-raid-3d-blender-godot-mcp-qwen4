@@ -1,5 +1,47 @@
 # CHANGELOG
 
+## 2026-12-24 — Áudio novo e redesenho das interfaces
+
+### Corrigido
+- Música e motor repetiam só um trecho (4,9 s de 24 s; 0,4 s de 2 s): o fim do loop
+  era calculado pelo tamanho do WAV já comprimido (QOA).
+- Seleção de missão, configurações e resultados saíam da tela; a pausa ficava sob o HUD;
+  as configurações abertas pelo menu principal ficavam atrás dos botões.
+- Cliques de interface não tocavam durante a pausa.
+
+### Alterado
+- `tools/gen_audio.py` reescrito: efeitos em 44,1 kHz com filtros e reverberação,
+  músicas em OGG estéreo com estrutura própria e ambiência por bioma (requer `ffmpeg`).
+- Novos sons: acerto em inimigo, foco de botão, vitória e derrota.
+- `AudioManager`: crossfade, tom do motor conforme a velocidade, limitador no Master.
+- Menus e HUD redesenhados (`ui_kit.gd`), com navegação por teclado e gamepad, textos
+  em português, fundo 3D real (`menu_backdrop.gd`) e miniaturas por missão.
+- Projéteis com halo, explosões com clarão e onda de choque; rochas sem musgo nos
+  biomas industrial e neon.
+
+## 2026-12-24 — Revisão de arte e correção da parede no rio
+
+### Corrigido
+- Terrenos exportados em pé: cada chunk colocava uma parede de 80 m atravessada no
+  rio. A geometria agora é horizontal, e um teste protege o corredor de voo.
+- Raptor-X voava de ré (nariz em +Z); canhões dos chefes apontavam para longe do jogador.
+- Partículas de explosão e propulsão sem `draw_pass_1` (invisíveis).
+- HUD: objetivo sobreposto à barra de combustível e objetivo inicial que nunca aparecia.
+
+### Alterado
+- `tools/build_assets.py` reescrito: cânions em estratos com cascatas e vegetação
+  (2 variações por bioma), cores por vértice, nova Raptor-X, inimigos, chefes, pontes
+  em arco/treliça, torre de vigia, cacto e arbustos.
+- Shaders novos: rocha (`terrain`), folhagem com vento, cascata e céu com nuvens/estrelas;
+  água reescrita (ondulações, profundidade, espuma nas margens).
+- Iluminação por bioma: céu, tonemap ACES, glow, neblina, SSAO (Forward+) e partículas
+  ambientais (neve, pólen, poeira, brasas).
+
+### Documentação e repositório
+- `README.md` reorganizado como guia didático, com capturas em `docs/images/`.
+- `.gitignore` enxuto (Godot, Blender, Python); removidas regras de firmware.
+- Ferramenta de capturas: `tools/capture_screenshots.tscn`.
+
 ## 2026-12-24 — Slice jogável inicial (vertical slice)
 
 ### Adicionado

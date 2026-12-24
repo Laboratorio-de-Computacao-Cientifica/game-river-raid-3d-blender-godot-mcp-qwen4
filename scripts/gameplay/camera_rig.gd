@@ -27,7 +27,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var desired := target.global_position + Vector3(0, 5.5, 11.0)
 	global_position = global_position.lerp(desired, 1.0 - exp(-6.0 * delta))
-	_cam.look_at(target.global_position + Vector3(0, 0.5, -40.0), Vector3.UP)
+	_cam.look_at(target.global_position + Vector3(0, -2.0, -30.0), Vector3.UP)
 	if _shake > 0.001:
 		_shake = maxf(0.0, _shake - delta * 1.8)
 		var s := _shake * 0.35

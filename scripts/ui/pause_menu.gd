@@ -2,60 +2,30 @@ extends Control
 ## Pause overlay: resume / restart / settings / main menu.
 ## Runs while the tree is paused (PROCESS_MODE_ALWAYS).
 
-var _settings: Control
+var _resume_button: Button
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.55)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(dim)
+	theme = UiKit.theme()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	UiKit.dim(self, Color(0.01, 0.03, 0.07, 0.6))
 
-	var panel := PanelContainer.new()
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.custom_minimum_size = Vector2(360, 0)
-	add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	panel.add_child(box)
-
-	var title := Label.new()
-	title.text = "PAUSA"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 34)
-	box.add_child(title)
-
+	var box := UiKit.centered_panel(self, UiKit.CYAN, 380)
+	box.add_child(UiKit.title("PAUSA", 40))
 	for entry in [
-		["Continuar", _resume],
-		["Reiniciar Missão", _restart],
-		["Configurações", _open_settings],
-		["Menu Principal", _menu],
+		["CONTINUAR", GameManager.resume_game],
+		["REINICIAR MISSÃO", GameManager.restart_mission],
+		["CONFIGURAÇÕES", _open_settings],
+		["MENU PRINCIPAL", GameManager.return_to_menu],
 	]:
-		var b := Button.new()
-		b.text = entry[0]
-		b.pressed.connect(entry[1])
-		box.add_child(b)
-
-
-func _resume() -> void:
-	AudioManager.play_sfx("ui_confirm")
-	GameManager.resume_game()
-
-
-func _restart() -> void:
-	AudioManager.play_sfx("ui_confirm")
-	GameManager.restart_mission()
+		box.add_child(UiKit.button(entry[0], entry[1]))
+		if _resume_button == null:
+			_resume_button = box.get_child(-1)
+	visibility_changed.connect(func():
+		if is_visible_in_tree():
+			_resume_button.grab_focus.call_deferred())
 
 
 func _open_settings() -> void:
-	AudioManager.play_sfx("ui_click")
-	if _settings == null:
-		_settings = load("res://scenes/menus/SettingsMenu.tscn").instantiate()
-		add_child(_settings)
-	_settings.visible = true
-
-
-func _menu() -> void:
-	AudioManager.play_sfx("ui_confirm")
-	GameManager.return_to_menu()
+	add_child(load("res://scenes/menus/SettingsMenu.tscn").instantiate())

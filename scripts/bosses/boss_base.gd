@@ -31,8 +31,7 @@ func _ready() -> void:
 	if boss_kind == "leviathan_core":
 		mesh_path = "res://assets/3d/exported/boss_leviathan_core.glb"
 	var mesh: Node3D = load(mesh_path).instantiate()
-	add_child(mesh)
-	rotation.y = PI  # model forward is -Z; face the player
+	add_child(mesh)  # cannons already face +Z (toward the player) as exported
 	_player = get_tree().get_first_node_in_group("player")
 
 	core = PartScene.instantiate()

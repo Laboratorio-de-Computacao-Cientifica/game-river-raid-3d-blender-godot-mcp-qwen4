@@ -76,6 +76,22 @@ corrigido no caminho: `change_scene_to_file()` em `_ready()` falhava com
 mission_select). Playtest humano (input, mixagem, legibilidade) segue PENDENTE.
 ```
 
+## Revisão de arte e correção da parede (2026-12-24, tarde)
+
+- **Causa da colisão:** `build_terrain()` usava Y como altura no Blender (Z-up), e os
+  terrenos saíam em pé. Raptor-X também voava de ré. Ambos corrigidos, com testes.
+- **Arte:** ver `CHANGELOG.md`. Blender headless (ADR-001 mantido): MCP do Blender não
+  estava exposto e instalar um servidor de terceiros ficou sem autorização.
+- **Evidência:** suíte 35/35; capturas nos 5 biomas (OpenGL). Forward+ **PENDENTE**: o Vulkan
+  falha neste host e o Godot usa OpenGL (sem SSAO).
+
+### Achados da revisão ainda abertos (precisam de decisão)
+
+1. Obstáculos (rochas/boias, y = 0,4) nunca tocam o jogador (voo em y = 6): são só cenário.
+2. A suíte grava no save real do usuário (`user://river_raiders_3d.cfg`).
+3. FPS em hardware real não medido; a selva desenha ~1,1 M primitivas com sombras.
+4. Menus, tela de resultados e seleção de fase não foram redesenhados.
+
 ## Decisões registradas
 
 - **ADR-001 — Modelagem via Blender headless**: MCP indisponível na sessão;
@@ -95,6 +111,8 @@ mission_select). Playtest humano (input, mixagem, legibilidade) segue PENDENTE.
 | Jogador/armas/combustível | Implementado, testado (lógica), playtest pendente |
 | Inimigos/chefes | Implementado, testado (fases do chefe), playtest pendente |
 | Níveis/chunks/água | Implementado, smoke testado |
-| UI completa | Implementada, cenas constroem sem erro |
-| Assets 3D/áudio | Gerados e importados |
-| Validação visual/áudio final | PENDENTE (requer display) |
+| UI completa | Redesenhada; telas revisadas por captura (1280×720) |
+| Assets 3D/áudio | Gerados e importados; loops de música e motor cobertos por teste |
+| Validação visual | Capturas revisadas; 51–59 FPS em combate (AMD integrada, OpenGL) |
+| Audição e mixagem | PENDENTE (requer alguém ouvindo) |
+| Pendência conhecida | `LevelManager` não libera os chunks do pool ao sair da missão |

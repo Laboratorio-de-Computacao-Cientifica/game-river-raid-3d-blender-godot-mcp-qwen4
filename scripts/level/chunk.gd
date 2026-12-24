@@ -4,6 +4,8 @@ class_name RiverChunk
 ## structures and pickups. Populated by LevelManager with a seeded RNG.
 
 const CHUNK_LEN := 80.0
+const SHORE_Y := 1.0  # flat shore of the terrain GLB (tools/build_assets.py)
+const WATER_WIDTH := 38.0  # reaches under the shore, hidden by the terrain
 const ObstacleScript := preload("res://scripts/level/obstacle.gd")
 const PickupScene := preload("res://scenes/collectibles/Pickup.tscn")
 
@@ -18,14 +20,16 @@ func setup(level: LevelResource, idx: int, water_material: ShaderMaterial, rng: 
 	index = idx
 	prop_count = 0
 
-	var terrain: Node3D = load(level.terrain_path).instantiate()
+	# Alternate the two scenery variants so neighbours never repeat.
+	var terrain: Node3D = load(level.terrain_paths[idx % level.terrain_paths.size()]).instantiate()
+	ArtKit.apply(terrain)
 	add_child(terrain)
 
 	var water := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(26.0, CHUNK_LEN)
-	pm.subdivide_width = 12
-	pm.subdivide_depth = 40
+	pm.size = Vector2(WATER_WIDTH, CHUNK_LEN)
+	pm.subdivide_width = 30
+	pm.subdivide_depth = 60
 	water.mesh = pm
 	water.material_override = water_material
 	add_child(water)
@@ -37,17 +41,18 @@ func setup(level: LevelResource, idx: int, water_material: ShaderMaterial, rng: 
 
 
 func _scatter_props(rng: RandomNumberGenerator) -> void:
-	for i in 26:
+	for i in 16:
 		var side := 1.0 if rng.randf() < 0.5 else -1.0
 		var inst: Node3D = load(level.prop_paths[rng.randi_range(0, level.prop_paths.size() - 1)]).instantiate()
+		ArtKit.apply(inst)
 		inst.add_to_group("deco")
 		add_child(inst)
 		inst.position = Vector3(
-			side * rng.randf_range(13.5, 46.0),
-			2.2,
+			side * rng.randf_range(13.8, 17.2),
+			SHORE_Y - 0.05,
 			rng.randf_range(-CHUNK_LEN * 0.5, CHUNK_LEN * 0.5))
 		inst.rotation.y = rng.randf() * TAU
-		var s := rng.randf_range(0.8, 1.7)
+		var s := rng.randf_range(0.7, 1.35)
 		inst.scale = Vector3(s, s, s)
 		prop_count += 1
 
@@ -56,6 +61,7 @@ func _place_structures(rng: RandomNumberGenerator) -> void:
 	for i in rng.randi_range(1, 2):
 		var path := level.structure_paths[rng.randi_range(0, level.structure_paths.size() - 1)]
 		var inst: Node3D = load(path).instantiate()
+		ArtKit.apply(inst)
 		if not path.contains("bridge"):
 			inst.add_to_group("deco")
 		add_child(inst)
@@ -63,9 +69,9 @@ func _place_structures(rng: RandomNumberGenerator) -> void:
 			inst.position = Vector3(0, 2.6, rng.randf_range(-20, 20))
 		else:
 			var side := 1.0 if rng.randf() < 0.5 else -1.0
-			inst.position = Vector3(side * rng.randf_range(17.0, 30.0), 2.2,
-				rng.randf_range(-30, 30))
-			inst.rotation.y = rng.randf() * TAU
+			inst.position = Vector3(side * 15.6, SHORE_Y, rng.randf_range(-30, 30))
+			# Long side along the river so wide structures stay out of the water.
+			inst.rotation.y = side * PI * 0.5
 		prop_count += 1
 
 

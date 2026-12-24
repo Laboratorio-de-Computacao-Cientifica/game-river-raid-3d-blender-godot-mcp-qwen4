@@ -122,6 +122,8 @@ func damage(amount: float) -> void:
 	tw.tween_property(_mesh, "scale", Vector3.ONE, 0.08)
 	if hp <= 0.0:
 		_die()
+	else:
+		AudioManager.play_sfx("hit_enemy")
 
 
 func ram_player() -> void:

@@ -56,8 +56,8 @@ func _check_level_database() -> void:
 	var ok := true
 	for i in LevelDatabase.total_levels():
 		var l := LevelDatabase.get_level(i)
-		ok = ok and not l.terrain_path.is_empty() and not l.boss_scene_path.is_empty()
-		for p in l.prop_paths + l.obstacle_paths + l.structure_paths:
+		ok = ok and l.terrain_paths.size() == 2 and not l.boss_scene_path.is_empty()
+		for p in l.terrain_paths + l.prop_paths + l.obstacle_paths + l.structure_paths:
 			ok = ok and ResourceLoader.exists(p)
 	_check("all level asset paths exist", ok)
 
@@ -73,7 +73,40 @@ func _check_glb_import() -> void:
 			ok = b.size.z > 3.0 and b.size.x > 3.0 and b.size.y < 2.5
 			break
 	_check("raptor_x GLB imports with expected proportions", ok)
+	_check("raptor_x nose points forward (-Z)", _nose_is_forward(node))
 	node.free()
+	_check_terrain_is_horizontal()
+
+
+## The narrow tip of the fighter must be at -Z, Godot's flight direction.
+func _nose_is_forward(node: Node) -> bool:
+	var tip := Vector3.ZERO
+	for c in node.find_children("*", "MeshInstance3D", true, false):
+		var mesh := (c as MeshInstance3D).mesh
+		for s in mesh.get_surface_count():
+			for v in mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+				if v.z < tip.z:
+					tip = v
+	return tip.z < -2.9 and absf(tip.x) < 0.2
+
+
+## Regression: the terrain was once exported standing up, as a wall across the river.
+func _check_terrain_is_horizontal() -> void:
+	var clear_channel := true
+	for i in LevelDatabase.total_levels():
+		for path in LevelDatabase.get_level(i).terrain_paths:
+			var node: Node = load(path).instantiate()
+			for c in node.find_children("*", "MeshInstance3D", true, false):
+				var mesh := (c as MeshInstance3D).mesh
+				for s in mesh.get_surface_count():
+					if mesh.surface_get_material(s).resource_name != "rr_terrain":
+						continue
+					for v in mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+						# Flight corridor: |x| <= 10.5 + 3.1 half wingspan, y >= 4.
+						if absf(v.x) < 13.6 and v.y > 4.0:
+							clear_channel = false
+			node.free()
+	_check("terrain leaves the flight corridor clear", clear_channel)
 
 
 func _check_player_movement() -> void:
@@ -162,7 +195,19 @@ func _check_chunk_populate() -> void:
 
 func _check_audio() -> void:
 	var am := get_node("/root/AudioManager")
-	_check("sfx streams loaded", am._sfx_streams.size() >= 10)
+	_check("sfx streams loaded", am._sfx_streams.size() >= 18)
+	var engine := am._engine_player.stream as AudioStreamWAV
+	_check("engine loop covers the whole file",
+		engine.loop_end == int(engine.get_length() * engine.mix_rate) and engine.loop_end > 100000)
+	var tracks_ok := true
+	for name in ["menu_theme", "boss_theme"]:
+		tracks_ok = tracks_ok and ResourceLoader.exists(am.MUS_DIR + name + ".ogg")
+	for i in LevelDatabase.total_levels():
+		var l := LevelDatabase.get_level(i)
+		tracks_ok = tracks_ok and ResourceLoader.exists(l.music_path) \
+			and ResourceLoader.exists(am.AMB_DIR + "ambient_%s.ogg" % l.biome)
+	_check("music and biome ambience exist", tracks_ok)
+
 
 func _check_menu_scenes() -> void:
 	GameManager.last_stats = {
