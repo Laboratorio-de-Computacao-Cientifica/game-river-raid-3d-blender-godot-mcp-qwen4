@@ -20,7 +20,7 @@ func _build_ui() -> void:
 	column.offset_left = 64.0
 	column.offset_right = 484.0
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_theme_constant_override("separation", 14)
+	column.add_theme_constant_override("separation", 10)
 	_root.add_child(column)
 
 	var logo := VBoxContainer.new()
@@ -41,6 +41,9 @@ func _build_ui() -> void:
 			func(): GameManager.start_mission(unlocked - 1))
 	_button(column, "SELEÇÃO DE MISSÃO", func():
 		get_tree().change_scene_to_file.call_deferred("res://scenes/menus/MissionSelect.tscn"))
+	var difficulty := _button(column, _difficulty_text(), func():
+		SaveManager.set_difficulty((SaveManager.get_difficulty() + 1) % GameManager.DIFFICULTIES.size()))
+	difficulty.pressed.connect(func(): difficulty.text = _difficulty_text())
 	_button(column, "CONFIGURAÇÕES", _settings)
 	_button(column, "CRÉDITOS", func(): _credits.visible = true)
 	_button(column, "SAIR", func(): get_tree().quit())
@@ -53,6 +56,10 @@ func _button(parent: Control, text: String, action: Callable) -> Button:
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	parent.add_child(b)
 	return b
+
+
+func _difficulty_text() -> String:
+	return "DIFICULDADE: %s" % GameManager.tuning()["name"]
 
 
 func _build_credits() -> void:

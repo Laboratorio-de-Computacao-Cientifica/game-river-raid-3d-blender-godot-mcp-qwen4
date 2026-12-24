@@ -1,0 +1,206 @@
+\section{Materiais e métodos: estrutura de desenvolvimento}
+\label{sec:met}
+
+Esta seção descreve a estrutura de desenvolvimento do River Raiders 3D em
+cinco camadas: ambiente e modelos (Seção~\ref{sec:met-env}), organização
+agêntica (Seção~\ref{sec:met-agentes}), governança e rastreabilidade
+(Seção~\ref{sec:met-gov}), pipeline de assets (Seção~\ref{sec:met-pipe}) e
+validação por evidências (Seção~\ref{sec:met-val}).
+
+\subsection{Ambiente e modelos}
+\label{sec:met-env}
+
+O experimento foi executado em infraestrutura do Centro de Supercomputação
+para Inovação Industrial do SENAI CIMATEC. A Tabela~\ref{tab:env} resume o
+ambiente registrado durante o desenvolvimento; as versões dos modelos e
+condições de inferência foram informadas pelo responsável e não são
+reproduzíveis apenas a partir do repositório.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Ambiente de desenvolvimento registrado para o estudo.}
+\label{tab:env}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Componente} & \textbf{Versão / descrição} \\
+\midrule
+Engine do jogo & Godot 4.5.stable (GDScript) \\
+Modelagem 3D & Blender 5.3.1 (modo headless) \\
+Síntese de áudio & Python 3 (biblioteca padrão) e FFmpeg/libvorbis (versão não registrada) \\
+Renderização de validação & OpenGL 4.6 (Mesa/radeonsi, GPU AMD) \\
+Modelo implementador & Qwen4 35B, esforço extra alto, llama.cpp, contexto 1M tokens \\
+Modelo revisor & Claude Sonnet 5.6, esforço alto (registro do responsável) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As ferramentas MCP de Blender não estavam expostas na sessão de desenvolvimento.
+Em vez de interromper o pipeline, a equipe registrou a limitação e adotou um
+pipeline headless baseado em scripts (Seção~\ref{sec:met-pipe}), documentado como
+decisão arquitetural (ADR-001) no handoff do projeto.
+
+\subsection{Organização agêntica: produtores, especialistas e skills}
+\label{sec:met-agentes}
+
+A estrutura de coordenação segue o modelo produtor--especialista. Um único
+\textbf{produtor} (agente \emph{River Raiders Producer}) classifica cada
+pedido, define escopo e fora-de-escopo, seleciona o menor time possível, fixa
+critérios de aceite e consolida um handoff único com limitações e riscos.
+Especialistas são invocados apenas com objetivo concreto e saída esperada, o
+que evita a execução redundante de todo o time para tarefas simples.
+
+Os onze agentes especializados agrupam-se em quatro frentes
+(Figura~\ref{fig:agentes}); o produtor coordena essas frentes:
+\emph{design} (mecânicas, níveis e combate), \emph{código} (arquitetura,
+gameplay e interface), \emph{arte} (direção visual, Blender e VFX/áudio) e
+\emph{qualidade} (testes/desempenho e documentação). A Tabela~\ref{tab:agents}
+relaciona os agentes e as skills que cada um carrega.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  node distance=7mm,
+  prod/.style={draw, rounded corners=2pt, fill=orange!15, align=center,
+               inner sep=5pt, font=\small},
+  grp/.style={draw, dashed, rounded corners=3pt, align=center, inner sep=6pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}
+]
+\node[prod] (prod) {River Raiders Producer\\[2pt]
+  \scriptsize escopo, dependências,\\ \scriptsize critérios e handoff};
+
+\node[grp, below left=11mm and 1mm of prod] (g1)
+  {\textbf{Design}\\[2pt] Game Designer\\ World and Level Designer\\
+   Combat AI Engineer};
+\node[grp, below right=11mm and 1mm of prod] (g2)
+  {\textbf{Código}\\[2pt] Technical Architect\\ Gameplay Programmer\\
+   UI/UX Designer};
+\node[grp, below=of g1] (g3)
+  {\textbf{Arte}\\[2pt] Art Director\\ Blender Technical Artist\\
+   VFX and Audio Artist};
+\node[grp, below=of g2] (g4)
+  {\textbf{Qualidade}\\[2pt] QA and Performance Engineer\\
+   Documentation Curator};
+
+\draw[arr] (prod.south west) -- (g1.north);
+\draw[arr] (prod.south east) -- (g2.north);
+\draw[arr] (g1.south) -- (g3.north);
+\draw[arr] (g2.south) -- (g4.north);
+\end{tikzpicture}
+\caption{Organização agêntica: o produtor coordena quatro frentes de
+especialistas; cada especialista carrega as skills da sua responsabilidade.}
+\label{fig:agentes}
+\end{figure}
+
+\input{tables/agents}
+
+As \textbf{skills} são documentos de procedimento carregados sob demanda.
+O catálogo (Tabela~\ref{tab:skills}) registra para cada skill a
+responsabilidade, a versão e o estado de validação, permitindo saber o que
+foi apenas revisado estruturalmente e o que foi efetivamente exercitado.
+A regra do repositório é carregar somente as skills necessárias à tarefa,
+mantendo regras globais em instruções gerais e detalhes técnicos nas skills.
+
+\input{tables/skills}
+
+\subsection{Governança e rastreabilidade}
+\label{sec:met-gov}
+
+Três mecanismos de governança sustentam a estrutura:
+
+\begin{itemize}
+  \item \textbf{Hierarquia de autoridade.} Decisões aprovadas pelo responsável
+        prevalecem sobre especificações, que prevalecem sobre memoriais (briefs
+        de planejamento, não aprovação automática). Conflitos são registrados
+        e escalados, nunca resolvidos silenciosamente.
+  \item \textbf{Protocolo de handoff.} Toda entrega significativa usa um
+        formato fixo (tarefa, agente, resultado, arquivos, testes, pendências,
+        riscos, próxima ação), com evidência mínima: comando executado, saída
+        observada ou arquivo gerado. Ambiente indisponível é declarado como
+        \textsc{pendente}, nunca como aprovado.
+  \item \textbf{Controle de mudanças.} Antes de editar, inspeciona-se o
+        estado real do repositório (\texttt{git status}/\texttt{git diff});
+        alterações pré-existentes não são revertidas nem misturadas. Após
+        editar, compilam-se os alvos afetados e executam-se os testes
+        disponíveis antes de concluir a tarefa.
+\end{itemize}
+
+\subsection{Pipeline procedural de assets}
+\label{sec:met-pipe}
+
+Os modelos 3D e os ativos de áudio apresentados são gerados por scripts
+(Figura~\ref{fig:pipeline}); não foi feito um ensaio de reconstrução limpa
+nem uma comparação de hashes, portanto não se afirma reprodutibilidade
+bit a bit. O script Blender constrói malhas low-poly com primitivas
+\texttt{bmesh}, materiais PBR reutilizáveis (prefixo \texttt{rr\_}) e
+sementes controladas, exportando glTF binário (.glb), com conversão de eixos
+pelo exportador. O script Python sintetiza efeitos, música e ambiências; usa
+a biblioteca padrão para geração de sinais e FFmpeg com libvorbis para
+codificar os arquivos OGG.
+
+No runtime, o \texttt{ArtKit} troca os materiais importados pelos shaders do
+Godot correspondendo ao nome do material de origem, o que mantém a arte
+determinística e o sombreado estilizado (água, terreno, folhagem, cachoeira
+e céu) fora dos GLBs.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  node distance=8mm,
+  st/.style={draw, rounded corners=2pt, align=center, inner sep=4pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}
+]
+\node[st, text width=4.2cm] (bs) {\texttt{tools/build\_assets.py}\\[1pt]
+  \scriptsize Blender headless, sementes controladas};
+\node[st, text width=4.2cm, right=8mm of bs] (glb) {43 modelos GLB\\[1pt]
+  \scriptsize importados pelo Godot; ArtKit associa materiais a 5 shaders};
+\node[st, text width=4.2cm, below=8mm of bs] (py) {\texttt{tools/gen\_audio.py}\\[1pt]
+  \scriptsize Python stdlib + FFmpeg/libvorbis};
+\node[st, text width=4.2cm, right=8mm of py] (audio) {30 ativos de áudio\\[1pt]
+  \scriptsize 18 efeitos WAV; 7 trilhas e 5 ambiências OGG};
+\node[st, text width=5cm, below=11mm of $(glb.south)!0.5!(audio.south)$] (game)
+  {River Raiders 3D\\[1pt]\scriptsize Godot 4.5, fatia jogável};
+
+\draw[arr] (bs) -- (glb);
+\draw[arr] (py) -- (audio);
+\draw[arr] (glb.south) -- (game.north west);
+\draw[arr] (audio.south) -- (game.north east);
+\end{tikzpicture}
+\caption{Pipeline de assets: modelagem e áudio procedurais alimentam o runtime
+Godot; shaders são aplicados por correspondência de nome de material.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Validação por evidências}
+\label{sec:met-val}
+
+A coleta de evidências combina quatro instâncias complementares:
+
+\begin{enumerate}
+  \item \textbf{Suíte headless} (\texttt{tests/test\_runner.tscn}): 44
+        verificações automatizadas cobrindo autoloads, banco de níveis,
+        importação e proporção geométrica dos GLBs, corredor de voo livre do
+        terreno, movimento e combustível do jogador, combate, coletáveis,
+        persistência, povoamento de chunks, áudio, fases de chefes e
+        construção das cenas de interface. O critério de saída é binário:
+        código de saída zero somente com todas as verificações aprovadas.
+        Na execução registrada para esta revisão, o resultado foi
+        \texttt{PASS: 44 FAIL: 0}, código de saída zero; o Godot também
+        emitiu avisos sobre instâncias e recursos ainda em uso ao encerrar.
+  \item \textbf{Execução real com display}: o jogo é lançado em GPU real e o
+        log de console é auditado quanto a erros de script e avisos de
+        renderização. Esta instância detectou defeitos invisíveis ao headless
+        (Seção~\ref{sec:res}).
+  \item \textbf{Capturas de tela}: harness que executa cenas e missões
+        parametrizadas e grava imagens para documentação e inspeção. As
+        imagens registram estados selecionados; não equivalem a uma avaliação
+        sistemática de todos os biomas, que permanece pendente.
+  \item \textbf{Revisão dirigida de código}: inspeção manual usada para
+        identificar defeitos de lógica listados na Seção~\ref{sec:res}.
+\end{enumerate}
+
+A regra de integridade do repositório proíbe declarar \textsc{pass} sem
+execução: ausência de ambiente de validação é registrada como pendência
+explícita no handoff.

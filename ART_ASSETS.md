@@ -43,7 +43,8 @@ Gerador: `python3 tools/gen_audio.py` (stdlib + `ffmpeg` com libvorbis).
 
 - Blender: `blender --background --factory-startup --python tools/build_assets.py` → 43 GLB.
 - Godot: `godot4 --headless --path . --import` seguido da suíte `tests/test_runner.tscn`
-  → PASS 37 / FAIL 0 em 2026-12-24 (inclui corredor de voo livre, orientação da Raptor-X,
+  → PASS 44 / FAIL 0 em 2026-12-24 (inclui corredor de voo livre, orientação da Raptor-X,
+  tiros que acertam bombardeiro e chefes, dificuldade,
   loop completo do motor e presença de músicas e ambiências).
 - Capturas em jogo revisadas nos 5 biomas (OpenGL). Forward+ **PENDENTE** (sem Vulkan neste host).
 - Renderizações de referência (turntable): **PENDENTE**.

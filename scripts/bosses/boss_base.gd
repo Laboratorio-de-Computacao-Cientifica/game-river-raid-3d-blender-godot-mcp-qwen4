@@ -33,10 +33,14 @@ func _ready() -> void:
 	var mesh: Node3D = load(mesh_path).instantiate()
 	add_child(mesh)  # cannons already face +Z (toward the player) as exported
 	_player = get_tree().get_first_node_in_group("player")
+	core_hp *= float(GameManager.tuning()["enemy_hp"])
+	part_hp *= float(GameManager.tuning()["enemy_hp"])
 
 	core = PartScene.instantiate()
 	core.setup("", core_hp)  # invisible trigger; the body mesh contains the core visual
 	core.vulnerable = false
+	if boss_kind == "leviathan_core":
+		core.hit_size.x = 5.2  # matches its larger glowing sphere
 	add_child(core)
 	core.position = Vector3(0, 2.5, 0)
 	core.destroyed.connect(_on_core_destroyed)
@@ -105,15 +109,17 @@ func _physics_process(delta: float) -> void:
 
 
 func _attack() -> void:
+	var rate := float(GameManager.tuning()["enemy_rate"])
 	var alive := parts.filter(func(p): return not p.is_dead())
 	if alive.is_empty():
-		_attack_t = 0.55
-		# Core spiral burst.
+		_attack_t = 0.55 / rate
+		# Core spiral burst, at flight height so it can actually reach the player.
+		var origin := Vector3(core.global_position.x, _player.global_position.y, core.global_position.z)
 		for i in 6:
 			var dir := Vector3(sin(_t * 2.0 + i * TAU / 6.0), 0, 1).normalized()
-			_fire_from(core.global_position, dir)
+			_fire_from(origin, dir)
 		return
-	_attack_t = 1.3 if boss_kind == "canyon_guardian" else 1.0
+	_attack_t = (1.3 if boss_kind == "canyon_guardian" else 1.0) / rate
 	for p in alive:
 		_fire_from(p.global_position, (_player.global_position - p.global_position).normalized())
 
@@ -138,7 +144,7 @@ func _summon_drones() -> void:
 func _on_part_destroyed(_part: BossPart) -> void:
 	AudioManager.play_sfx("explosion_big")
 	EventBus.camera_shake.emit(0.5)
-	EventBus.boss_state.emit(true, core_hp / maxf(core_hp, 1.0))
+	report_health()
 	if parts.all(func(p): return p.is_dead()):
 		core_vulnerable = true
 		core.vulnerable = true
@@ -168,5 +174,9 @@ func _end_defeat() -> void:
 	defeated.emit()
 
 
+## The bar covers turrets and core, so every hit on the boss shows up.
 func report_health() -> void:
-	EventBus.boss_state.emit(true, clampf(core.hp / maxf(core_hp, 1.0), 0.0, 1.0))
+	var left := maxf(core.hp, 0.0)
+	for p in parts:
+		left += maxf(p.hp, 0.0)
+	EventBus.boss_state.emit(true, clampf(left / (core_hp + part_hp * parts.size()), 0.0, 1.0))

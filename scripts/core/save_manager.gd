@@ -49,6 +49,16 @@ func set_sensitivity(v: float) -> void:
 	settings_changed.emit()
 
 
+## Index into GameManager.DIFFICULTIES (1 = normal).
+func get_difficulty() -> int:
+	return clampi(int(_cfg.get_value("settings", "difficulty", 1)), 0, 2)
+
+
+func set_difficulty(v: int) -> void:
+	_cfg.set_value("settings", "difficulty", clampi(v, 0, 2))
+	save()
+
+
 # ------------------------------------------------------------------ bindings
 func get_binding(action: String) -> int:
 	return int(_cfg.get_value("bindings", action, -1))

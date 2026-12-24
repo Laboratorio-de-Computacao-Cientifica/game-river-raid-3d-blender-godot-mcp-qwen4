@@ -1,0 +1,68 @@
+\section{Introdução}
+\label{sec:intro}
+
+Modelos de linguagem de grande porte (LLMs) tornaram-se capazes de gerar
+código funcional a partir de descrições em linguagem natural, e fluxos de
+trabalho agênticos---modelos que planejam, executam ferramentas e avaliam o
+próprio resultado---expandiram esse alcance para tarefas de múltiplas etapas
+\cite{qian2023chatdev,hong2023metagpt}. Nesse contexto, o desenvolvimento de
+software de longa duração passa a incluir uma questão de engenharia menos
+visível, porém decisiva: \emph{como organizar o trabalho do modelo} para que
+os entregáveis sejam coerentes, rastreáveis e verificáveis.
+
+Essa questão é aguda no desenvolvimento de jogos. Um jogo exige a integração
+simultânea de disciplinas heterogêneas---design de mecânicas, programação de
+gameplay, modelagem 3D, shaders, áudio e interface---cuja qualidade só é
+avaliada por evidência: um jogo jogável, um ativo que importa sem erro, um
+teste que falha pelo motivo certo. Relatos de desenvolvimento assistido por
+LLM incluem trabalhos centrados em engenharia de software. Nos trabalhos aqui
+considerados, a produção integrada de um jogo com pipeline de arte procedural
+e validação por evidências heterogêneas não é o foco principal; este estudo
+descreve um caso nesse recorte, sem pretender estabelecer a frequência dessa
+lacuna na literatura.
+
+Este artigo documenta e analisa a estrutura de desenvolvimento do
+\textbf{River Raiders 3D}, um jogo arcade 3D original inspirado no clássico
+River Raid \cite{riverraid1982}, implementado em Godot 4.5 com assets 3D
+gerados proceduralmente em Blender e áudio sintetizado por script. O projeto
+foi implementado pelo modelo \textbf{Qwen4 35B} (esforço extra alto,
+inferência llama.cpp com contexto de um milhão de tokens) e revisado pelo
+modelo \textbf{Claude Sonnet 5.6} (esforço alto), conforme registro do
+responsável pelo experimento.
+
+\subsection{Problema e objetivo}
+
+O problema deste estudo é como estruturar skills e agentes de modo que um
+modelo de linguagem produza, de forma autônoma e prolongada, um projeto
+multidisciplinar com evidência verificável. O objetivo é descrever essa
+estrutura---agentes, skills, governança e pipeline---e avaliar criticamente o
+que ela produziu e o que não produziu.
+
+\subsection{Contribuições}
+
+\begin{itemize}
+  \item Uma estrutura de desenvolvimento documentada: onze agentes
+        especializados e um produtor, dezoito skills de domínio com catálogo
+        governado e instruções globais de controle de mudanças
+        (Seção~\ref{sec:met}).
+  \item Um pipeline procedural baseado em scripts para modelos e áudio,
+        com sementes controladas nos geradores (Seção~\ref{sec:met}); a
+        reprodução bit a bit dos arquivos não foi avaliada.
+  \item Um protocolo de validação por evidências: suíte de testes headless,
+        execução com display, capturas e revisão dirigida, com regra de que
+        nenhum resultado é declarado aprovado sem execução
+        (Seção~\ref{sec:met}).
+  \item Lições do caso: cinco defeitos documentados foram identificados por
+        execução com display ou revisão de código, e não pela suíte headless
+        no momento em que ocorreram; essa observação é limitada à amostra
+        analisada (Seção~\ref{sec:res}).
+\end{itemize}
+
+\subsection{Organização do artigo}
+
+A Seção~\ref{sec:fund} posiciona o trabalho em relação à literatura de
+desenvolvimento de software multiagente. A Seção~\ref{sec:met} descreve a
+estrutura de desenvolvimento (agentes, skills, governança, pipeline e
+validação). As Seções~\ref{sec:res} e~\ref{sec:disc} apresentam resultados e
+discussão, e a Seção~\ref{sec:conc} conclui com limitações e trabalhos
+futuros.

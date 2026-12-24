@@ -32,6 +32,7 @@ func _ready() -> void:
 	grid.add_theme_constant_override("v_separation", 6)
 	box.add_child(grid)
 	for row in [
+		["Dificuldade", GameManager.tuning()["name"]],
 		["Pontuação", "%d" % int(s.get("score", 0))],
 		["Tempo", "%d:%02d" % [int(s.get("time", 0.0)) / 60, int(s.get("time", 0.0)) % 60]],
 		["Inimigos destruídos", "%d" % int(s.get("kills", 0))],

@@ -8,10 +8,11 @@ const MESHES := {
 	"bomber": "res://assets/3d/exported/enemy_bomber.glb",
 	"drone": "res://assets/3d/exported/enemy_drone.glb",
 }
+## "size" is the hitbox, matched to the model footprint.
 const STATS := {
-	"interceptor": {"hp": 30.0, "speed": 12.0, "fire": 1.6, "score": 100},
-	"bomber": {"hp": 80.0, "speed": 8.0, "fire": 2.4, "score": 250},
-	"drone": {"hp": 15.0, "speed": 30.0, "fire": 0.0, "score": 75},
+	"interceptor": {"hp": 30.0, "speed": 12.0, "fire": 1.6, "score": 100, "size": Vector3(3.6, 1.6, 3.2)},
+	"bomber": {"hp": 80.0, "speed": 8.0, "fire": 2.4, "score": 250, "size": Vector3(4.6, 1.8, 4.2)},
+	"drone": {"hp": 15.0, "speed": 30.0, "fire": 0.0, "score": 75, "size": Vector3(1.8, 1.6, 1.4)},
 }
 
 var kind := "interceptor"
@@ -37,15 +38,15 @@ func _ready() -> void:
 	add_to_group("enemies")
 	collision_mask = 0xFFFFFFFF
 	var st: Dictionary = STATS[kind]
-	hp = float(st["hp"]) * hp_mult
+	hp = float(st["hp"]) * hp_mult * float(GameManager.tuning()["enemy_hp"])
 	score = int(st["score"])
 	_speed = float(st["speed"])
-	_fire_interval = float(st["fire"])
+	_fire_interval = float(st["fire"]) / float(GameManager.tuning()["enemy_rate"])
 	_mesh = load(MESHES[kind]).instantiate()
 	add_child(_mesh)
 	var shape := CollisionShape3D.new()
-	var s := SphereShape3D.new()
-	s.radius = 1.2
+	var s := BoxShape3D.new()
+	s.size = st["size"]
 	shape.shape = s
 	add_child(shape)
 	_player = get_tree().get_first_node_in_group("player")
@@ -64,6 +65,8 @@ func _physics_process(delta: float) -> void:
 			_move_bomber(delta)
 		"drone":
 			_move_drone(delta)
+	# The player cannot change altitude, so every enemy must come down (or up) to the line of fire.
+	global_position.y = move_toward(global_position.y, _player.global_position.y, 3.0 * delta)
 	if global_position.z > _player.global_position.z + 40.0:
 		queue_free()
 
@@ -72,7 +75,6 @@ func _move_interceptor(delta: float) -> void:
 	global_position.z += _speed * delta
 	var dx := _player.global_position.x - global_position.x
 	global_position.x += clampf(dx, -6.0 * delta, 6.0 * delta)
-	global_position.y = clampf(global_position.y + clampf(_player.global_position.y - global_position.y, -3.0 * delta, 3.0 * delta), 3.0, 10.0)
 	rotation.z = -clampf(dx * 0.05, -0.4, 0.4)
 	_try_fire(delta, 1)
 

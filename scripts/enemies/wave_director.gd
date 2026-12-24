@@ -16,7 +16,7 @@ var _formation_t := 10.0
 func _physics_process(delta: float) -> void:
 	if not enabled or player == null:
 		return
-	var diff := 1.0 + progress * 2.5
+	var diff := (1.0 + progress * 2.5) * float(GameManager.tuning()["enemy_rate"])
 	_spawn_t -= delta
 	if _spawn_t <= 0.0:
 		_spawn_t = randf_range(1.4, 2.6) / diff

@@ -1,0 +1,65 @@
+\section{Resultados}
+\label{sec:res}
+
+\subsection{Entregáveis da estrutura}
+
+A estrutura descrita na Seção~\ref{sec:met} resultou em uma fatia jogável do
+River Raiders 3D: cinco missões com biomas, paletas e terrenos próprios
+(Tabela~\ref{tab:campaign}), trilhas e ambiências por bioma, três classes de
+inimigos com diretor de ondas, dois chefes com partes destrutíveis,
+interface (HUD, pausa, configurações com remapeamento de teclas, seleção de
+missão e tela de resultados) e persistência de configurações e recordes.
+
+\input{tables/campaign}
+
+\subsection{Assets e código gerados}
+
+A Tabela~\ref{tab:metrics} resume as métricas verificadas no repositório em
+24 de dezembro de 2026. Modelos, áudio, shaders, agentes e skills foram
+contados nos diretórios e catálogos; a quantidade de verificações foi
+confirmada pela execução da suíte. As métricas descrevem a versão examinada,
+não uma propriedade permanente do projeto.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Métricas verificadas do projeto (contagem direta, 2026-12-24).}
+\label{tab:metrics}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Métrica} & \textbf{Valor} \\
+\midrule
+Verificações automáticas aprovadas & 44 / 44 \\
+Modelos 3D (GLB) & 43 \\
+Ativos de áudio originais & 30 (18 WAV, 12 OGG) \\
+Trilhas / ambiências (OGG) & 7 / 5 \\
+Shaders Godot & 5 \\
+Agentes (11 especialistas + produtor) & 12 \\
+Skills no catálogo & 18 \\
+Missões/biomas & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Defeitos reais e como foram detectados}
+\label{sec:res-bugs}
+
+A Tabela~\ref{tab:bugs} relaciona cinco defeitos documentados e a instância
+que, segundo os registros do projeto, os identificou. Nenhum dos cinco foi
+detectado pela suíte headless no momento em que ocorreu; os registros
+atribuem sua identificação à execução com display ou à revisão dirigida de
+código. A suíte foi ampliada após alguns incidentes: por exemplo, inclui
+verificações do corredor de voo, da altura dos coletáveis e do spawn. Como a
+seleção é retrospectiva e não há grupo de comparação, esses casos ilustram
+lacunas específicas da suíte à época, mas não demonstram que testes headless,
+em geral, sejam insuficientes.
+
+\input{tables/bugs}
+
+\subsection{Limitações do resultado}
+
+Três avaliações permanecem como \textsc{pendente} e não como aprovadas:
+(i) playtest humano de jogabilidade e mixagem; (ii) medição de desempenho
+(FPS, draw calls) em hardware de referência; e (iii) revisão visual formal
+por bioma com o agente de direção de arte. O modelo declaradamente não mediu
+desempenho, e nenhuma afirmação de fluidez é feita neste artigo.

@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## 2026-12-24 — Níveis de dificuldade e correção dos tiros nas naves grandes
+
+### Corrigido
+- Núcleo dos chefes nunca era atingido (ficava acima da linha de tiro) e torres eram
+  atingidas só em parte do balanço; os chefes não podiam ser derrotados.
+- Torre destruída continuava absorvendo os tiros destinados à torre atrás dela.
+- Bombardeiro podia ficar acima da linha de tiro e tinha hitbox menor que as asas.
+- Rajada do núcleo dos chefes passava por cima do jogador.
+
+### Adicionado
+- Dificuldade Fácil, Normal (equilíbrio anterior) e Difícil, escolhida no menu principal.
+
+### Alterado
+- Inimigos convergem para a altura do jogador; hitboxes seguem o tamanho dos modelos.
+- A barra do chefe soma torres e núcleo.
+
 ## 2026-12-24 — Áudio novo e redesenho das interfaces
 
 ### Corrigido

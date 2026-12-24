@@ -159,12 +159,27 @@ pausa. Os menus também funcionam com setas e `Enter`, ou com o gamepad.
 | Indicador | Significado |
 |---|---|
 | PONTOS (canto superior esquerdo) | Sua pontuação |
-| Aviõezinhos abaixo dos pontos | Vidas restantes; você começa com 3 |
+| Aviõezinhos abaixo dos pontos | Vidas restantes; a quantidade inicial depende da [dificuldade](#dificuldade) |
 | COMBUSTÍVEL | Cai o tempo todo. Zerou, o motor desliga e a integridade cai |
 | INTEGRIDADE | A "saúde" da aeronave. Zerou, perde uma vida |
 | ENERGIA | Gasta pelo míssil; recarrega aos poucos |
 | Trilha inferior | O avião marca quanto da missão já passou; o losango vermelho é o chefe |
 | Bordas vermelhas | Você sofreu dano |
+
+### Dificuldade
+
+Escolha no menu principal, no botão **Dificuldade** (cada clique passa para o
+próximo nível). A escolha fica salva e vale para as próximas missões.
+
+| | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Vidas | 5 | 3 | 2 |
+| Dano que você sofre | 60% | 100% | 150% |
+| Resistência dos inimigos e chefes | 70% | 100% | 135% |
+| Quantidade de inimigos e ritmo de tiro | 70% | 100% | 135% |
+| Consumo de combustível | 75% | 100% | 120% |
+
+Recordes e classificação são os mesmos para os três níveis.
 
 ### Recursos e armas
 
@@ -187,7 +202,8 @@ combustível e 2,5 segundos de invulnerabilidade.
 | Drone | 15 | 75 | Não atira: joga-se contra você |
 
 A vida dos inimigos aumenta nas fases mais avançadas. Um tiro inimigo tira 12 de
-integridade; uma colisão tira 25.
+integridade; uma colisão tira 25. Os valores desta seção são os da dificuldade
+Normal. Os inimigos se aproximam da sua altura, então basta alinhar e atirar.
 
 ### Chefes
 
@@ -195,7 +211,8 @@ integridade; uma colisão tira 25.
 2. Destrua as **quatro torres** (ou pilares) para o escudo cair.
 3. Atire no **núcleo** exposto.
 
-O Leviathan Core, das fases 4 e 5, ainda chama drones na segunda etapa.
+O Leviathan Core, das fases 4 e 5, ainda chama drones na segunda etapa. A barra
+**Ameaça crítica** soma a resistência das torres e do núcleo.
 
 ### Progressão e classificação
 
@@ -459,8 +476,8 @@ os depósitos de combustível.
 godot4 --headless --path . --scene res://tests/test_runner.tscn
 ```
 
-São 37 verificações (níveis, modelos, movimento, tiros, coletáveis, salvamento,
-áudio, chefes e menus). O resultado esperado é `PASS: 37  FAIL: 0`.
+São 44 verificações (níveis, modelos, movimento, tiros, coletáveis, salvamento,
+áudio, chefes, dificuldade e menus). O resultado esperado é `PASS: 44  FAIL: 0`.
 
 > ⚠️ **Os testes gravam no seu arquivo de salvamento** e podem registrar um
 > recorde fictício de 12.345 pontos na fase 1.

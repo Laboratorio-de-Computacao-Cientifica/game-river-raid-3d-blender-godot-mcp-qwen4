@@ -1,0 +1,30 @@
+\section{Conclusão}
+\label{sec:conc}
+
+Este artigo documentou a estrutura de skills e agentes especializada usada
+no desenvolvimento do River Raiders 3D: onze agentes especializados
+coordenados por um produtor (12 agentes no total), dezoito skills governadas
+por catálogo, pipeline procedural de
+assets e coleta de evidências por quatro instâncias complementares. Na
+versão examinada, o projeto contém cinco missões, quarenta e três modelos 3D,
+trinta ativos de áudio originais (18 efeitos WAV, 7 trilhas OGG e 5
+ambiências OGG) e uma suíte com quarenta e quatro verificações aprovadas. Os
+cinco defeitos documentados foram identificados por execução com display ou
+revisão de código, fora da suíte headless no momento dos incidentes. Esses
+casos justificam combinar métodos de validação neste projeto, mas não
+demonstram insuficiência geral de testes headless.
+
+O objetivo descritivo---documentar a estrutura usada e os artefatos
+observados---foi atingido no escopo deste caso. Não foi avaliado se a
+estrutura supera outras formas de organização nem se os resultados se
+generalizam. Permanecem como limitações e trabalhos futuros: playtest humano,
+medição de desempenho em hardware de referência, revisão visual formal por
+bioma, exportação para Linux e Windows e auditoria externa das evidências do
+processo. A execução da suíte também emitiu avisos de recursos ainda em uso
+ao encerrar, apesar do resultado \texttt{PASS: 44 FAIL: 0}.
+
+Como linha de trabalho futura, pretende-se medir desempenho com
+procedimento reproduzível (captura de FPS e draw calls por bioma), expandir a
+campanha para o escopo completo do memorial e comparar a mesma estrutura com
+modelos implementadores diferentes, isolando o efeito da organização
+agêntica sobre o resultado.

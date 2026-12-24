@@ -154,7 +154,7 @@ func integrate(input: Vector2, dt: float) -> void:
 
 
 func level_fuel_drain() -> float:
-	return level.fuel_drain if level != null else 1.8
+	return (level.fuel_drain if level != null else 1.8) * float(GameManager.tuning()["fuel"])
 
 
 func _update_weapons(delta: float) -> void:
@@ -194,7 +194,7 @@ func add_energy(amount: float) -> void:
 func damage_player(amount: float) -> void:
 	if invulnerable > 0.0 or dead:
 		return
-	health = maxf(0.0, health - amount)
+	health = maxf(0.0, health - amount * float(GameManager.tuning()["damage"]))
 	EventBus.health_changed.emit(health)
 	EventBus.player_damaged.emit(amount)
 	AudioManager.play_sfx("hit_player")

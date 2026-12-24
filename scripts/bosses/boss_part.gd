@@ -7,6 +7,8 @@ signal destroyed(part: BossPart)
 
 var hp := 60.0
 var vulnerable := true
+## Tall on purpose: the player cannot climb, so the box reaches down to flight height.
+var hit_size := Vector3(3.2, 5.0, 3.2)
 var _mesh: Node3D
 
 
@@ -14,9 +16,10 @@ func _ready() -> void:
 	add_to_group("enemies")
 	collision_mask = 0xFFFFFFFF
 	var shape := CollisionShape3D.new()
-	var s := SphereShape3D.new()
-	s.radius = 1.6
+	var s := BoxShape3D.new()
+	s.size = hit_size
 	shape.shape = s
+	shape.position.y = -1.5
 	add_child(shape)
 
 
@@ -39,6 +42,7 @@ func damage(amount: float) -> void:
 	if hp <= 0.0:
 		EffectsManager.explode(global_position, true)
 		set_visible(false)
+		remove_from_group("enemies")  # wreckage must not absorb shots
 		destroyed.emit(self)
 	else:
 		AudioManager.play_sfx("hit_enemy")

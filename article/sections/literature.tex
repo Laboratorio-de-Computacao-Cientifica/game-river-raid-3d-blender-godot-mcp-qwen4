@@ -1,0 +1,56 @@
+\section{Fundamentação teórica}
+\label{sec:fund}
+
+\subsection{Desenvolvimento de software multiagente}
+
+Sistemas multiagente aplicados à engenharia de software organizam papéis
+complementares sobre um mesmo objetivo. ChatDev \cite{qian2023chatdev}
+organiza agentes especializados em fases de desenvolvimento de software,
+com comunicação estruturada. MetaGPT \cite{hong2023metagpt} codifica
+procedimentos operacionais padrão (SOPs) e representa o trabalho por
+artefatos intermediários. Esses trabalhos motivam a organização por papéis e
+procedimentos, mas não são comparados experimentalmente com o caso aqui
+descrito.
+
+O presente estudo amplia o recorte para um caso de jogo e descreve três
+aspectos: (i) o domínio
+inclui arte 3D e áudio, produzidos por ferramentas externas (Blender e
+síntese procedural) e não apenas código; (ii) a validação é por evidências
+heterogêneas (importação de assets, proporção geométrica de malhas, execução
+real com display), não apenas suítes de teste; e (iii) a estrutura de
+coordenação é explícita e versionada no repositório (agentes, skills e
+protocolos de handoff), permitindo auditoria do processo, e não só do
+produto.
+
+\subsection{Bibliotecas de skills em agentes abertos}
+
+O Voyager \cite{wang2023voyager} demonstra que um agente embodied em um jogo
+pode acumular uma biblioteca crescente de \emph{skills} executáveis em código,
+reutilizáveis e verificáveis no mundo do jogo. A ideia de skill como unidade
+de conhecimento reutilizável é compartilhada aqui, com uma inversão de
+papel: no River Raiders 3D as skills não são executadas pelo agente dentro de
+um ambiente simulado, mas carregadas como procedimento especializado pelo
+agente que realiza a tarefa de desenvolvimento (por exemplo,
+\texttt{blender-low-poly} para modelagem ou \texttt{game-testing} para
+verificação). O catálogo de skills funciona, assim, como camada de
+governança: cada skill declara responsabilidade, versões e estado de
+validação, e a seleção ocorre pela responsabilidade da tarefa, não por uma
+sequência fixa.
+
+\subsection{Agentes generativos e simulação}
+
+Agentes generativos \cite{park2023generative} mostram que comportamentos
+plausíveis emergem de memória, reflexão e planejamento acoplados a um modelo
+de linguagem. Embora o foco ali seja simulação social, o princípio de acoplar
+contexto persistente a decisões iterativas fundamenta a prática adotada neste
+projeto de manter memoriais, protocolos de handoff e critérios de qualidade
+como contexto recuperável entre etapas.
+
+\subsection{Referência de jogabilidade}
+
+River Raid \cite{riverraid1982} (Atari, 1982) estabelece o vocabulário de
+jogabilidade explorado: navegação aérea em corredor fluvial, gerenciamento de
+combustível e destruição de alvos. Por se tratar de obra protegida, o projeto
+usa apenas o conceito de jogabilidade como inspiração histórica; personagens,
+modelos, cenários e trilhas são originais, gerados pelos scripts do próprio
+repositório.

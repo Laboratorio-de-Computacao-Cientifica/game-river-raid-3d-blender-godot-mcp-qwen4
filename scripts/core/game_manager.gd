@@ -8,6 +8,12 @@ signal state_changed(state: int)
 const GAME_SCENE := "res://scenes/gameplay/Game.tscn"
 const MENU_SCENE := "res://scenes/menus/MainMenu.tscn"
 const RESULTS_SCENE := "res://scenes/ui/ResultsScreen.tscn"
+## Selected in the main menu; NORMAL is the original balance.
+const DIFFICULTIES: Array[Dictionary] = [
+	{"name": "FÁCIL", "lives": 5, "damage": 0.6, "enemy_hp": 0.7, "enemy_rate": 0.7, "fuel": 0.75},
+	{"name": "NORMAL", "lives": 3, "damage": 1.0, "enemy_hp": 1.0, "enemy_rate": 1.0, "fuel": 1.0},
+	{"name": "DIFÍCIL", "lives": 2, "damage": 1.5, "enemy_hp": 1.35, "enemy_rate": 1.35, "fuel": 1.2},
+]
 
 var state: int = State.MENU
 var current_level := 0
@@ -93,11 +99,15 @@ func rebind(action: String, keycode: int) -> void:
 	_setup_actions()
 
 
+func tuning() -> Dictionary:
+	return DIFFICULTIES[SaveManager.get_difficulty()]
+
+
 # ------------------------------------------------------------------ flow
 func start_mission(level: int) -> void:
 	current_level = clampi(level, 0, LevelDatabase.total_levels() - 1)
 	score = 0
-	lives = 3
+	lives = tuning()["lives"]
 	kills = 0
 	pickups = 0
 	mission_time = 0.0

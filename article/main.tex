@@ -1,0 +1,75 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\title{Estrutura de skills e agentes especializados no desenvolvimento
+assistido por modelo de linguagem de um jogo 3D: estudo de caso
+River Raiders 3D}
+\author{William da Silva Vianna \\ \small Instituto Federal Fluminense (IFF)
+\textbf{[afiliação a confirmar pelo autor]}}
+\date{Dezembro de 2026}
+
+\hypersetup{
+  pdftitle={Estrutura de skills e agentes especializados no desenvolvimento
+    assistido por modelo de linguagem de um jogo 3D: estudo de caso River Raiders 3D},
+  pdfauthor={William da Silva Vianna},
+  pdfsubject={Estudo de caso sobre desenvolvimento de jogo assistido por modelo de linguagem}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Modelos de linguagem de grande porte passaram a gerar código de forma
+autônoma, mas o desenvolvimento de jogos exige coordenação de disciplinas
+heterogêneas---design, programação, arte 3D e áudio---com rastreabilidade e
+evidência verificável. Este artigo documenta e analisa a estrutura de
+desenvolvimento utilizada no River Raiders 3D: um jogo arcade 3D original
+implementado em Godot 4.5 com assets gerados proceduralmente. A estrutura
+compreende onze agentes especializados e um agente produtor,
+dezoito skills de domínio com catálogo governado, pipeline procedural de
+assets (Blender headless e síntese de áudio em Python) e coleta de evidências
+por testes headless, execução com display, capturas de tela e revisão dirigida
+de código. Na versão analisada, os resultados incluem cinco missões,
+quarenta e três modelos 3D, trinta ativos de áudio e quarenta e quatro
+verificações automáticas aprovadas. Cinco defeitos documentados foram
+identificados por execução com display ou revisão de código, e não pela
+suíte headless no momento em que ocorreram. Esse resultado localizado indica
+que a suíte não cobria aqueles casos; não permite generalizar sobre a
+suficiência de testes headless em outros projetos. Playtest humano e medição
+de desempenho permanecem pendentes.
+\end{abstract}
+
+\noindent\textbf{Palavras-chave:} desenvolvimento assistido por IA; agentes de
+software; skills; jogo digital; Godot; Blender; desenvolvimento procedural.
+
+\input{sections/introduction}
+\input{sections/literature}
+\input{sections/methodology}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\section*{Agradecimentos}
+
+Ao Centro de Supercomputação para Inovação Industrial do SENAI CIMATEC, pela
+infraestrutura de computação de alto desempenho que viabilizou o experimento.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

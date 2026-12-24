@@ -1,0 +1,12 @@
+# Mantém o PDF final versionado; ignora apenas os temporários dentro de build/
+build/*
+!build/main.pdf
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.synctex.gz
+*.fls
+*.fdb_latexmk

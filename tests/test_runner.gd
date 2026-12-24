@@ -25,6 +25,8 @@ func _ready() -> void:
 	_check_save_roundtrip()
 	_check_chunk_populate()
 	_check_audio()
+	await _check_big_targets_are_hittable()
+	_check_difficulty()
 	await _check_game_scene_smoke()
 	await _check_boss_phases()
 	await _check_menu_scenes()
@@ -241,6 +243,66 @@ func _check_boss_phases() -> void:
 	_check("boss defeat sequence started", boss._defeating == true)
 	Engine.time_scale = 1.0
 	boss.free()
+
+
+func _check_difficulty() -> void:
+	var saved := SaveManager.get_difficulty()
+	var taken: Array[float] = []
+	var toughness: Array[float] = []
+	for level in 3:
+		SaveManager.set_difficulty(level)
+		_player.health = 100.0
+		_player.invulnerable = 0.0
+		_player.damage_player(10.0)
+		taken.append(100.0 - _player.health)
+		var enemy: Enemy = EnemyScene.instantiate()
+		enemy.setup("bomber", 1.0)
+		add_child(enemy)
+		toughness.append(enemy.hp)
+		enemy.free()
+	SaveManager.set_difficulty(saved)
+	_check("difficulty scales damage taken", taken[0] < taken[1] and taken[1] < taken[2])
+	_check("difficulty scales enemy health", toughness[0] < toughness[1] and toughness[1] < toughness[2])
+
+
+## A real cannon shot from flight height, as the player fires it.
+func _fire_at(x: float) -> void:
+	var p: Projectile = ProjectileScene.instantiate()
+	p.setup(Vector3(0, 0, -1), 130.0, 12.0, true)
+	p.position = Vector3(x, _player.global_position.y - 0.1, _player.global_position.z - 5.0)
+	add_child(p)
+	for i in 40:
+		await get_tree().physics_frame
+
+
+func _check_big_targets_are_hittable() -> void:
+	var bomber: Enemy = EnemyScene.instantiate()
+	bomber.setup("bomber", 1.0)
+	bomber.position = Vector3(0, 9.0, _player.global_position.z - 45.0)
+	add_child(bomber)
+	for i in 80:
+		await get_tree().physics_frame
+	var hp0 := bomber.hp
+	await _fire_at(bomber.global_position.x + 2.0)
+	_check("bomber spawned high is hit on the wing", bomber.hp < hp0)
+	bomber.free()
+
+	for kind in ["BossCanyonGuardian", "BossLeviathanCore"]:
+		var boss: BossBase = load("res://scenes/bosses/%s.tscn" % kind).instantiate()
+		add_child(boss)
+		for i in 2:
+			await get_tree().physics_frame
+		boss.set_physics_process(false)
+		boss.global_position = Vector3(0, boss.global_position.y, _player.global_position.z - 40.0)
+		# Parts 2 and 0 share a column: front one first, then the one behind it.
+		boss.parts[2].damage(9999.0)
+		await _fire_at(boss.parts[0].global_position.x)
+		_check("%s: rear part is hit after the front one falls" % kind, boss.parts[0].hp < boss.part_hp)
+		for part in boss.parts:
+			part.damage(9999.0)
+		await _fire_at(boss.core.global_position.x)
+		_check("%s: exposed core is hit" % kind, boss.core.hp < boss.core_hp)
+		boss.free()
 
 
 func _check_game_scene_smoke() -> void:

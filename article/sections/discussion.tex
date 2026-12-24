@@ -1,0 +1,62 @@
+\section{Discussão}
+\label{sec:disc}
+
+\subsection{O que a estrutura produziu de valioso}
+
+Três decisões da estrutura aparecem associadas aos resultados documentados.
+Primeiro, a \textbf{separação entre produção e verificação}: o produtor fixa
+critérios de aceite e a QA registra evidências; a suíte headless e os testes
+de regressão são entregáveis observáveis dessa organização, embora o estudo
+não permita atribuir causalmente sua existência ao arranjo agêntico.
+Segundo, o \textbf{nível data-driven}: as cinco missões
+são descrições declarativas em um único arquivo, o que permitiu que o agente
+de níveis iterasse biomas inteiros sem tocar em código de runtime---e que o
+teste de banco de níveis validasse os cinco com um único laço. Terceiro, o
+\textbf{pipeline procedural baseado em scripts}: os ativos examinados podem
+ser regenerados a partir dos geradores versionados; a equivalência bit a bit
+das saídas não foi testada.
+
+O papel do \textbf{modelo revisor} (Claude Sonnet 5.6) foi concentrar-se em
+revisão de código dirigida e verificação de evidências: foi nessa instância
+que defeitos de lógica de runtime (clamp de volume, opção de qualidade sem
+efeito, altura de coletáveis) foram localizados e corrigidos, enquanto o
+modelo implementador concentrava-se em construir e executar. A divisão foi
+adotada neste experimento, mas, por se tratar de um único caso sem grupo de
+controle, não permite concluir que essa separação tenha causado os resultados
+observados.
+
+\subsection{Dificuldades encontradas}
+
+As dificuldades foram sobretudo de \emph{ambiente}, não de raciocínio:
+APIs do Blender localizadas (nós de material com nomes em português)
+exigiram resolução por tipo de nó em vez de nome; o importador headless do
+Godot travava enquanto imagens de referência ocupavam o scan do editor,
+resolvido com exclusão explícita (\texttt{.gdignore}); e padrões de árvore do
+Godot (definir posição global antes de entrar na árvore) geram erros
+silenciosos em headless e spam de log em execução real. Essas dificuldades
+foram registradas durante a execução e ilustram a necessidade de validação
+em runtime além da inspeção headless.
+
+\subsection{Ameaças à validade}
+
+\begin{itemize}
+  \item \textbf{Modelo único por papel.} Os resultados refletem um par
+        implementador/revisor específico; não há comparação entre modelos.
+  \item \textbf{Host único.} Métricas de ambiente (GPU, drivers) são as do
+        host do experimento; desempenho não foi medido.
+  \item \textbf{Evidências auto-relatadas no processo.} As saídas de teste e
+        execução foram produzidas pelo próprio fluxo agêntico; a mitigação
+        foi exigir comando, saída e código de saída no handoff, mas uma
+        auditoria externa independente permanece como trabalho futuro.
+  \item \textbf{Playtest pendente.} A avaliação de diversão, legibilidade e
+        mixagem depende de humano e não foi executada.
+\end{itemize}
+
+\subsection{Implicações para prática}
+
+Para quem reproduz estruturas semelhantes: (i) vale mais investir em
+\emph{instâncias de validação heterogêneas} (headless, execução real,
+captura, revisão) do que em uma suíte maior; (ii) skills com catálogo
+versionado dão rastreabilidade barata do que prompts ad-hoc; e (iii) limites
+de ambiente (MCP indisponível, importador travado) devem ser registrados como
+decisão com alternativa, não contornados silenciosamente.

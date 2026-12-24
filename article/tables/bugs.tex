@@ -1,0 +1,21 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Defeitos reais corrigidos e instância de validação que os
+detectou. Headless = suíte automatizada; Real = execução com display;
+Revisão = revisão de código dirigida.}
+\label{tab:bugs}
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Defeito} & \textbf{Efeito no jogo} & \textbf{Detectado por} \\
+\midrule
+Troca de cena em \texttt{\_ready()} & Jogo não abria o menu (erro
+  ``Parent node is busy'') & Real \\
+Spawn com posição global antes da árvore & Spam de erro
+  \texttt{!is\_inside\_tree()} a cada inimigo criado & Real \\
+Volume mestre sem clamp & \texttt{-inf} dB com volume zero & Revisão \\
+Opção Qualidade sem efeito & Configuração salva nunca aplicada & Revisão \\
+Coletáveis na altura da água & Barris de combustível inalcançáveis & Revisão \\
+\bottomrule
+\end{tabularx}
+\end{table}
