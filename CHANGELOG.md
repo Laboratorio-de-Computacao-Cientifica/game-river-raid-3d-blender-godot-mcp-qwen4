@@ -28,6 +28,9 @@
   is busy" (detected no primeiro launch com display); trocado por
   `call_deferred` em `main.gd`, `game_manager.gd`, `main_menu.gd` e
   `mission_select.gd`. Jogo validado em execução real (OpenGL 4.6/radeonsi).
+- Revisão completa (2026-12-24): volume "master" sem clamp gerava `-inf` dB;
+  opção de Qualidade não tinha efeito (agora controla sombras do sol).
+  Suíte revalidada: 33/33 PASS, execução de 60 s sem erros de script.
 
 - Coletáveis flutuavam na altura da água (inalcançáveis) e reabastecer
   desligava o motor; spawn de inimigos/chefe gerava erros `!is_inside_tree()`.
