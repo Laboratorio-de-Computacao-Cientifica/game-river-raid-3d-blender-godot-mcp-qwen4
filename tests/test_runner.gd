@@ -21,6 +21,7 @@ func _ready() -> void:
 	_check_glb_import()
 	await _check_player_movement()
 	await _check_projectile_hits_enemy()
+	await _check_player_missile()
 	_check_pickup()
 	_check_save_roundtrip()
 	_check_chunk_populate()
@@ -150,6 +151,49 @@ func _check_projectile_hits_enemy() -> void:
 		p.queue_free()
 	if is_instance_valid(enemy):
 		enemy.queue_free()
+	await get_tree().physics_frame
+
+
+func _check_player_missile() -> void:
+	var bomber: Enemy = EnemyScene.instantiate()
+	bomber.setup("bomber", 5.0)
+	bomber.position = _player.global_position + Vector3(0, 0, -55)
+	add_child(bomber)
+	await get_tree().physics_frame
+	var hp0 := bomber.hp
+
+	_player.energy = PlayerController.MAX_ENERGY
+	Input.action_press("special")
+	_player._update_weapons(1.0 / 60.0)
+	Input.action_release("special")
+	_check("missile consumes 25 energy", is_equal_approx(
+		_player.energy, PlayerController.MAX_ENERGY - PlayerController.SPECIAL_COST))
+	var missile: Projectile
+	for projectile in get_tree().get_nodes_in_group("projectiles"):
+		if projectile is Projectile and projectile.is_missile:
+			missile = projectile
+			break
+
+	var has_visual := false
+	if missile != null:
+		var hit_shape := missile.get_node("HitShape") as CollisionShape3D
+		var visual := missile.get_node("ProjectileVisual") as MeshInstance3D
+		var shell := visual.mesh as CapsuleMesh
+		has_visual = hit_shape.shape is SphereShape3D and \
+			(hit_shape.shape as SphereShape3D).radius > 0.35 and \
+			shell != null and shell.radius > 0.11 and \
+			missile.get_node_or_null("Trail") is GPUParticles3D
+	_check("special input creates a visible missile", has_visual)
+
+	for i in 80:
+		await get_tree().physics_frame
+		if bomber.hp < hp0:
+			break
+	_check("missile deals 45 damage", is_instance_valid(bomber) and is_equal_approx(bomber.hp, hp0 - 45.0))
+
+	if missile != null and is_instance_valid(missile):
+		missile.queue_free()
+	bomber.queue_free()
 	await get_tree().physics_frame
 
 

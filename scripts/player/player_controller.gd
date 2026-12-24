@@ -162,20 +162,20 @@ func _update_weapons(delta: float) -> void:
 	_special_cd = maxf(0.0, _special_cd - delta)
 	if Input.is_action_pressed("fire") and _fire_cd <= 0.0:
 		_fire_cd = FIRE_COOLDOWN
-		_spawn_projectile(130.0, 12.0, true)
+		_spawn_projectile(130.0, 12.0, false)
 		AudioManager.play_sfx("laser")
 	if Input.is_action_pressed("special") and _special_cd <= 0.0 and energy >= SPECIAL_COST:
 		_special_cd = SPECIAL_COOLDOWN
 		energy -= SPECIAL_COST
 		EventBus.energy_changed.emit(energy)
-		_spawn_projectile(95.0, 45.0, false)
+		_spawn_projectile(95.0, 45.0, true)
 		AudioManager.play_sfx("missile")
 		EventBus.camera_shake.emit(0.12)
 
 
-func _spawn_projectile(speed: float, damage: float, is_cannon: bool) -> void:
+func _spawn_projectile(speed: float, damage: float, is_missile: bool) -> void:
 	var p: Projectile = ProjectileScene.instantiate()
-	p.setup(Vector3(0, 0, -1), speed, damage, true)
+	p.setup(Vector3(0, 0, -1), speed, damage, true, is_missile)
 	get_parent().add_child(p)
 	p.global_position = _muzzle.global_position
 

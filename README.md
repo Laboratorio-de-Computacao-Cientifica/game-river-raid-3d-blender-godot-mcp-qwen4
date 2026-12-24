@@ -188,7 +188,7 @@ Recordes e classificação são os mesmos para os três níveis.
 | Barril de combustível | +35 de combustível |
 | Célula de energia (azul) | +40 de energia |
 | Canhão | Dano 12, disparo rápido, sem custo |
-| Míssil | Dano 45, custa 25 de energia |
+| Míssil | Dano 45, custa 25 de energia; projétil ciano com rastro e impacto ampliado |
 
 Ao perder uma vida você volta com integridade cheia, pelo menos 25 de
 combustível e 2,5 segundos de invulnerabilidade.
