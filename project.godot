@@ -1,0 +1,33 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+
+config_version=5
+
+[application]
+
+config/name="River Raiders 3D"
+config/description="Arcade 3D river-combat game inspired by classic River Raid. Original assets, Godot 4.x."
+run/main_scene="res://scenes/main/Main.tscn"
+config/features=PackedStringArray("4.5")
+config/icon="res://icon.svg"
+
+[autoload]
+
+EventBus="*res://scripts/core/event_bus.gd"
+SaveManager="*res://scripts/core/save_manager.gd"
+AudioManager="*res://scripts/core/audio_manager.gd"
+GameManager="*res://scripts/core/game_manager.gd"
+EffectsManager="*res://scripts/core/effects_manager.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+anti_aliasing/quality/msaa_3d=1
+textures/vram_compression/import_etc2_astc=true

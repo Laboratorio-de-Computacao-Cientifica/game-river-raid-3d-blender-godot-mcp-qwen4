@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_base.gd" id="1"]
+
+[node name="BossCanyonGuardian" type="Node3D"]
+script = ExtResource("1")
+
+boss_kind = "canyon_guardian"

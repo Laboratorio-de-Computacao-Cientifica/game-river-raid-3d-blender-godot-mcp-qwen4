@@ -1,0 +1,137 @@
+extends Node3D
+class_name LevelManager
+## Streams modular river chunks, configures the biome environment,
+## runs the wave director and triggers/finishes the boss fight.
+
+const ChunkScene := preload("res://scenes/level/RiverChunk.tscn")
+const WaterShader := preload("res://assets/shaders/water.gdshader")
+const CHUNK_LEN := 80.0
+const AHEAD := 6
+
+var level: LevelResource
+var player: PlayerController
+var director: WaveDirector
+var boss: BossBase
+var distance := 0.0
+var boss_spawned := false
+var mission_done := false
+
+var _chunks: Array[RiverChunk] = []
+var _pool: Array[RiverChunk] = []
+var _water_mat: ShaderMaterial
+var _rng := RandomNumberGenerator.new()
+var _next_index := 0
+var _health_t := 0.5
+
+
+func setup(level: LevelResource, player_node: PlayerController) -> void:
+	_rng.seed = randi()
+	self.level = level
+	self.player = player_node
+	_water_mat = ShaderMaterial.new()
+	_water_mat.shader = WaterShader
+	_water_mat.set_shader_parameter("deep_color", level.water_deep)
+	_water_mat.set_shader_parameter("shallow_color", level.water_shallow)
+	_setup_environment()
+	director = WaveDirector.new()
+	director.level = level
+	director.player = player
+	add_child(director)
+	AudioManager.play_music(level.music_path)
+	AudioManager.start_engine()
+	EventBus.objective_changed.emit(level.objective)
+	for i in AHEAD:
+		_spawn_chunk()
+
+
+func _setup_environment() -> void:
+	var we := Environment.new()
+	we.background_mode = Environment.BG_COLOR
+	we.background_color = level.fog_color
+	we.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	we.ambient_light_color = level.fog_color
+	we.ambient_light_energy = 0.7
+	we.fog_enabled = true
+	we.fog_light_color = level.fog_color
+	we.fog_density = level.fog_density
+	var env := WorldEnvironment.new()
+	env.environment = we
+	add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-level.sun_angle, -35.0, 0.0)
+	sun.light_color = level.sun_color
+	sun.light_energy = level.sun_energy
+	sun.shadow_enabled = true
+	add_child(sun)
+
+
+func _physics_process(delta: float) -> void:
+	if player == null or mission_done:
+		return
+	distance = maxf(distance, -player.global_position.z)
+	var prog := clampf(distance / level.level_length, 0.0, 1.0)
+	EventBus.progress_changed.emit(prog)
+	director.progress = prog
+
+	while _farthest_z() > player.global_position.z - AHEAD * CHUNK_LEN:
+		_spawn_chunk()
+	for c in _chunks.duplicate():
+		if c.position.z > player.global_position.z + CHUNK_LEN:
+			_recycle(c)
+
+	if not boss_spawned and distance >= level.level_length - 140.0:
+		_spawn_boss()
+	if boss != null:
+		_health_t -= delta
+		if _health_t <= 0.0:
+			_health_t = 0.5
+			boss.report_health()
+
+
+func _farthest_z() -> float:
+	var z := INF
+	for c in _chunks:
+		z = minf(z, c.position.z)
+	return z
+
+
+func _spawn_chunk() -> void:
+	var chunk: RiverChunk
+	if _pool.is_empty():
+		chunk = ChunkScene.instantiate()
+		add_child(chunk)
+	else:
+		chunk = _pool.pop_back()
+		add_child(chunk)
+	chunk.setup(level, _next_index, _water_mat, _rng)
+	chunk.position = Vector3(0, 0, -_next_index * CHUNK_LEN)
+	_next_index += 1
+	_chunks.append(chunk)
+
+
+func _recycle(c: RiverChunk) -> void:
+	_chunks.erase(c)
+	remove_child(c)
+	_pool.append(c)
+
+
+func _spawn_boss() -> void:
+	boss_spawned = true
+	director.enabled = false
+	var boss_node: BossBase = load(level.boss_scene_path).instantiate()
+	boss_node.global_position = Vector3(0, 6, player.global_position.z - 130.0)
+	add_child(boss_node)
+	boss = boss_node
+	boss.defeated.connect(_on_boss_defeated)
+	AudioManager.play_music("res://assets/audio/music/boss_theme.wav")
+	AudioManager.play_sfx("boss_alarm")
+	EventBus.boss_state.emit(true, 1.0)
+	EventBus.objective_changed.emit("DESTRUA O NÚCLEO CENTRAL")
+	EventBus.camera_shake.emit(0.4)
+
+
+func _on_boss_defeated() -> void:
+	if mission_done:
+		return
+	mission_done = true
+	GameManager.finish_mission(true)
