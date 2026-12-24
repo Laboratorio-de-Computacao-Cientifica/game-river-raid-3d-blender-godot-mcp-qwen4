@@ -4,7 +4,7 @@ Teste de desenvolvimento de longa duração com modelo Qwen4 35B com esforço ex
 
 ## ESTUDO DE CASO ESCOLHIDO
 
-Desenvolvimento de game com as tecnologias Godot, Blender e MCP. O objetivo é criar um jogo 3D com mecânicas de combate, exploração e narrativa, utilizando inteligência artificial para gerar conteúdo dinâmico e interativo.
+Desenvolvimento de game com as tecnologias Godot, Blender e MCP. O objetivo é criar um jogo 3D com mecânicas de combate, exploração e narrativa, utilizando inteligência artificial para gerar conteúdo dinâmico e interativo. O jogo foi inspirado no River Ride do Atari, mas com ambientação e mecânicas próprias. O estudo de caso envolve a criação de cinco biomas distintos, cada um com inimigos, obstáculos e desafios únicos, culminando em chefes de fase.
 
 ### JUSTIFICATIVA
 
