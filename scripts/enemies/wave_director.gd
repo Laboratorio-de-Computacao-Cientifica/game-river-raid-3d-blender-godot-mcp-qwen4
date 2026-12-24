@@ -44,7 +44,7 @@ func _pick_kind() -> String:
 func _spawn_single() -> void:
 	var e: Enemy = EnemyScene.instantiate()
 	e.setup(_pick_kind(), level.enemy_hp_mult if level != null else 1.0)
-	e.global_position = _spawn_point()
+	e.position = _spawn_point()
 	get_parent().add_child(e)
 
 
@@ -55,7 +55,7 @@ func _spawn_formation() -> void:
 		var p := _spawn_point()
 		p.x += (i - 1) * 5.0
 		p.y += absf(i - 1) * 1.5
-		e.global_position = p
+		e.position = p
 		get_parent().add_child(e)
 
 

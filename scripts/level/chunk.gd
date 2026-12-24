@@ -84,15 +84,15 @@ func _place_obstacles(rng: RandomNumberGenerator) -> void:
 func _place_pickups(rng: RandomNumberGenerator) -> void:
 	var fuel := PickupScene.instantiate()
 	fuel.kind = "fuel"
-	add_child(fuel)
 	fuel.position = Vector3(rng.randf_range(-8.0, 8.0), 5.5,
 		rng.randf_range(-CHUNK_LEN * 0.5, CHUNK_LEN * 0.5))
+	add_child(fuel)
 	if rng.randf() < 0.4:
 		var energy := PickupScene.instantiate()
 		energy.kind = "energy"
-		add_child(energy)
 		energy.position = Vector3(rng.randf_range(-8.0, 8.0), 5.5,
 			rng.randf_range(-CHUNK_LEN * 0.5, CHUNK_LEN * 0.5))
+		add_child(energy)
 
 
 func clear() -> void:

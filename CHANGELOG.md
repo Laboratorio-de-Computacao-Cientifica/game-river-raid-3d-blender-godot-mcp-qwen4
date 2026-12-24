@@ -29,6 +29,9 @@
   `call_deferred` em `main.gd`, `game_manager.gd`, `main_menu.gd` e
   `mission_select.gd`. Jogo validado em execução real (OpenGL 4.6/radeonsi).
 
+- Coletáveis flutuavam na altura da água (inalcançáveis) e reabastecer
+  desligava o motor; spawn de inimigos/chefe gerava erros `!is_inside_tree()`.
+
 ### Pendente conhecido
 - Renderizações de referência (turntable) — requer GPU/EEVEE.
 - Validação visual (capturas de tela por bioma) — requer execução com display.

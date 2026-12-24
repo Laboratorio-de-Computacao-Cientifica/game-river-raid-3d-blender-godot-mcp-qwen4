@@ -175,7 +175,7 @@ func _spawn_projectile(speed: float, damage: float, is_cannon: bool) -> void:
 
 func add_fuel(amount: float) -> void:
 	fuel = minf(MAX_FUEL, fuel + amount)
-	engine_off = fuel > 0.0
+	engine_off = fuel <= 0.0
 	EventBus.fuel_changed.emit(fuel)
 
 

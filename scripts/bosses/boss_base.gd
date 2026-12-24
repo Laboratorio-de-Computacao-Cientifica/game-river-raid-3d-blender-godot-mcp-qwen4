@@ -132,7 +132,7 @@ func _summon_drones() -> void:
 	for i in 3:
 		var e: Enemy = scene.instantiate()
 		e.setup("drone", 1.0)
-		e.global_position = global_position + Vector3((i - 1) * 6.0, 3.0, 6.0)
+		e.position = global_position + Vector3((i - 1) * 6.0, 3.0, 6.0)
 		get_parent().add_child(e)
 
 

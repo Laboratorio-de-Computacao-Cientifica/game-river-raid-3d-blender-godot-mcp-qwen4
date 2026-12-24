@@ -119,7 +119,7 @@ func _spawn_boss() -> void:
 	boss_spawned = true
 	director.enabled = false
 	var boss_node: BossBase = load(level.boss_scene_path).instantiate()
-	boss_node.global_position = Vector3(0, 6, player.global_position.z - 130.0)
+	boss_node.position = Vector3(0, 6, player.global_position.z - 130.0)
 	add_child(boss_node)
 	boss = boss_node
 	boss.defeated.connect(_on_boss_defeated)

@@ -127,6 +127,7 @@ func _check_pickup() -> void:
 	await get_tree().physics_frame
 	pk.collected()
 	_check("fuel pickup adds fuel", _player.fuel > fuel_before)
+	_check("engine stays on after refuel", not _player.engine_off)
 	pk.queue_free()
 
 
@@ -151,6 +152,11 @@ func _check_chunk_populate() -> void:
 		if c.is_in_group("deco") and absf((c as Node3D).position.x) < 12.0:
 			banks_ok = false
 	_check("props kept outside river channel", banks_ok)
+	var pickups_ok := true
+	for c in chunk.get_children():
+		if c is Pickup and c._base_y < 4.0:
+			pickups_ok = false
+	_check("pickups float at flight height", pickups_ok)
 	chunk.queue_free()
 
 
